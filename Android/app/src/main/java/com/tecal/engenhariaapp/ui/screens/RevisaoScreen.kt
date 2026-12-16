@@ -1,0 +1,82 @@
+package com.tecal.engenhariaapp.ui.screens
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.tecal.engenhariaapp.ui.viewmodel.RevisaoUiState
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun RevisaoScreen(
+    state: RevisaoUiState,
+    onLoad: () -> Unit,
+    onValidar: (Int) -> Unit,
+    onReprovar: (Int, String) -> Unit,
+    onBack: () -> Unit
+) {
+    LaunchedEffect(Unit) { onLoad() }
+
+    var reprovarId by remember { mutableStateOf<Int?>(null) }
+    var motivo by remember { mutableStateOf("") }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Revisão / Validação") },
+                navigationIcon = { TextButton(onClick = onBack) { Text("Voltar") } }
+            )
+        }
+    ) { padding ->
+        Column(modifier = Modifier.padding(padding).padding(16.dp)) {
+            if (state.loading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            state.message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(state.vistorias) { v ->
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("${v.obraCodigo} — ${v.obra?.nome ?: ""}", style = MaterialTheme.typography.titleSmall)
+                            Text("Etapa: ${v.etapa?.nome ?: "-"} | Status: ${v.status}")
+                            Text("Responsável: ${v.usuario?.nome ?: "-"}")
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(onClick = { onValidar(v.id) }) { Text("Validar") }
+                                OutlinedButton(onClick = { reprovarId = v.id; motivo = "" }) { Text("Reprovar") }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (reprovarId != null) {
+        AlertDialog(
+            onDismissRequest = { reprovarId = null },
+            title = { Text("Motivo da Reprovação") },
+            text = {
+                OutlinedTextField(
+                    value = motivo,
+                    onValueChange = { motivo = it },
+                    label = { Text("Motivo") }
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val id = reprovarId!!
+                        reprovarId = null
+                        onReprovar(id, motivo)
+                    },
+                    enabled = motivo.isNotBlank()
+                ) { Text("Confirmar") }
+            },
+            dismissButton = {
+                TextButton(onClick = { reprovarId = null }) { Text("Cancelar") }
+            }
+        )
+    }
+}

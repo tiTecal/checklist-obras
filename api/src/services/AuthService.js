@@ -1,0 +1,74 @@
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const prisma = require("../config/prisma");
+const env = require("../config/env");
+const { AppError } = require("../middlewares/errorHandler");
+
+async function login({ identificador, senha, origem = "web" }) {
+  const user = await prisma.usuario.findFirst({
+    where: {
+      ativo: true,
+      OR: [{ usuario: identificador }, { chapa: identificador }],
+    },
+    include: {
+      qualificacoes: {
+        where: { data_validade: { gte: new Date() } },
+        include: { qualificacao: true },
+      },
+    },
+  });
+
+  if (!user) {
+    throw new AppError("Credenciais inválidas.", 401);
+  }
+
+  const isHashed = user.senha_hash.startsWith("$2a$") || user.senha_hash.startsWith("$2b$");
+  let validPassword = false;
+
+  if (isHashed) {
+    validPassword = await bcrypt.compare(senha, user.senha_hash);
+  } else {
+    validPassword = senha === user.senha_hash;
+    if (validPassword) {
+      // Migração transparente de senha legada para hash bcryptjs
+      const newHash = await bcrypt.hash(senha, env.saltRounds);
+      await prisma.usuario
+        .update({ where: { id: user.id }, data: { senha_hash: newHash } })
+        .catch(() => {});
+    }
+  }
+
+  if (!validPassword) {
+    throw new AppError("Credenciais inválidas.", 401);
+  }
+
+  const payload = {
+    id: user.id,
+    nome: user.nome,
+    usuario: user.usuario,
+    chapa: user.chapa,
+    tipo_vinculo: user.tipo_vinculo,
+    contrato_id: user.contrato_id,
+    admin: user.admin,
+    aprovador: user.aprovador,
+    sesmt: user.sesmt,
+    relatorio: user.relatorio,
+  };
+
+  const expiresIn = origem === "mobile" ? "10y" : "1h";
+  const token = jwt.sign(payload, env.jwtSecret, { expiresIn });
+
+  return {
+    token,
+    user: {
+      ...payload,
+      qualificacoes: user.qualificacoes.map((uq) => ({
+        id: uq.qualificacao_id,
+        nome: uq.qualificacao?.nome,
+        data_validade: uq.data_validade,
+      })),
+    },
+  };
+}
+
+module.exports = { login };

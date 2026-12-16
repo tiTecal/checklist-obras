@@ -1,0 +1,373 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+model Filial {
+  id    Int     @id @default(autoincrement())
+  nome  String  @db.NVarChar(150)
+  ativo Boolean @default(true)
+
+  obras Obra[]
+
+  @@map("filiais")
+}
+
+model Contrato {
+  id              Int     @id @default(autoincrement())
+  numero_contrato String  @unique @db.NVarChar(80)
+  razao_social    String  @db.NVarChar(200)
+  cnpj            String  @db.NVarChar(20)
+  responsavel     String? @db.NVarChar(150)
+  latitude        Float
+  longitude       Float
+  raio_metros     Int     @default(200)
+  ativo           Boolean @default(true)
+
+  usuarios Usuario[]
+  obras    Obra[]
+
+  @@map("contratos")
+}
+
+model Usuario {
+  id           Int     @id @default(autoincrement())
+  nome         String  @db.NVarChar(150)
+  usuario      String  @unique @db.NVarChar(80)
+  chapa        String? @unique @db.NVarChar(40)
+  senha_hash   String  @db.NVarChar(255)
+  tipo_vinculo String  @default("INTERNO") @db.NVarChar(20) // INTERNO | CONTRATO
+  contrato_id  Int?
+  admin        Boolean @default(false)
+  aprovador    Boolean @default(false)
+  sesmt        Boolean @default(false)
+  relatorio    Boolean @default(false)
+  ativo        Boolean @default(true)
+
+  contrato           Contrato?             @relation(fields: [contrato_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  qualificacoes      UsuarioQualificacao[]
+  obrasAprovador     ObraUsuarioAprovador[]
+  vistorias          Vistoria[]            @relation("VistoriaUsuario")
+  vistoriasRevisadas Vistoria[]            @relation("VistoriaRevisor")
+  logsAuditoria      LogAuditoria[]
+
+  @@map("usuarios")
+}
+
+model EmailNotificacao {
+  id    Int     @id @default(autoincrement())
+  nome  String  @db.NVarChar(150)
+  email String  @unique @db.NVarChar(200)
+  ativo Boolean @default(true)
+
+  @@map("emails_notificacao")
+}
+
+model Qualificacao {
+  id        Int     @id @default(autoincrement())
+  nome      String  @db.NVarChar(120)
+  descricao String? @db.NVarChar(500)
+  ativo     Boolean @default(true)
+
+  usuarios  UsuarioQualificacao[]
+  tiposObra TipoObraQualificacao[]
+  obras     ObraQualificacao[]
+
+  @@map("qualificacoes")
+}
+
+model UsuarioQualificacao {
+  usuario_id      Int
+  qualificacao_id Int
+  data_validade   DateTime
+
+  usuario      Usuario      @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  qualificacao Qualificacao @relation(fields: [qualificacao_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([usuario_id, qualificacao_id])
+  @@map("usuario_qualificacoes")
+}
+
+model TermoSeguranca {
+  id       Int     @id @default(autoincrement())
+  titulo   String  @db.NVarChar(200)
+  conteudo String  @db.NVarChar(Max)
+  ativo    Boolean @default(true)
+
+  tiposObra TipoObraTermo[]
+  obras     ObraTermo[]
+
+  @@map("termos_seguranca")
+}
+
+model TipoObra {
+  id        Int     @id @default(autoincrement())
+  nome      String  @db.NVarChar(150)
+  descricao String? @db.NVarChar(500)
+  ativo     Boolean @default(true)
+
+  modelos      TipoObraModelo[]
+  qualificacoes TipoObraQualificacao[]
+  termos       TipoObraTermo[]
+  obras        ObraTipo[]
+  etapas       EtapaObra[]
+
+  @@map("tipos_obra")
+}
+
+model TipoObraModelo {
+  tipo_obra_id        Int
+  modelo_checklist_id Int
+  nome_etapa_padrao   String @db.NVarChar(150)
+  ordem               Int    @default(1)
+
+  tipoObra TipoObra        @relation(fields: [tipo_obra_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  modelo   ModeloChecklist @relation(fields: [modelo_checklist_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tipo_obra_id, modelo_checklist_id])
+  @@map("tipo_obra_modelos")
+}
+
+model TipoObraQualificacao {
+  tipo_obra_id    Int
+  qualificacao_id Int
+
+  tipoObra     TipoObra     @relation(fields: [tipo_obra_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  qualificacao Qualificacao @relation(fields: [qualificacao_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tipo_obra_id, qualificacao_id])
+  @@map("tipo_obra_qualificacoes")
+}
+
+model TipoObraTermo {
+  tipo_obra_id Int
+  termo_id     Int
+
+  tipoObra TipoObra       @relation(fields: [tipo_obra_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  termo    TermoSeguranca @relation(fields: [termo_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tipo_obra_id, termo_id])
+  @@map("tipo_obra_termos")
+}
+
+model Obra {
+  id             Int     @id @default(autoincrement())
+  codigo         String  @db.NVarChar(60)
+  nome           String  @db.NVarChar(200)
+  filial_id      Int
+  contrato_id    Int
+  localizacao    String? @db.NVarChar(255)
+  status         String  @default("RASCUNHO") @db.NVarChar(20) // RASCUNHO | CONFIRMADO | ARQUIVADO
+  versao         Int     @default(1)
+  obra_origem_id Int?
+  ativo          Boolean @default(true)
+
+  filial        Filial                 @relation(fields: [filial_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  contrato      Contrato               @relation(fields: [contrato_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  obraOrigem    Obra?                  @relation("ObraVersoes", fields: [obra_origem_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  versoesFilhas Obra[]                 @relation("ObraVersoes")
+  tipos         ObraTipo[]
+  etapas        EtapaObra[]
+  qualificacoes ObraQualificacao[]
+  termos        ObraTermo[]
+  aprovadores   ObraUsuarioAprovador[]
+  vistorias     Vistoria[]
+
+  @@map("obras")
+}
+
+model ObraTipo {
+  obra_id      Int
+  tipo_obra_id Int
+
+  obra     Obra     @relation(fields: [obra_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tipoObra TipoObra @relation(fields: [tipo_obra_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([obra_id, tipo_obra_id])
+  @@map("obra_tipos")
+}
+
+model EtapaObra {
+  id                  Int     @id @default(autoincrement())
+  obra_id             Int
+  tipo_obra_id        Int?
+  nome                String  @db.NVarChar(150)
+  ordem               Int     @default(1)
+  modelo_checklist_id Int
+  ativo               Boolean @default(true)
+
+  obra      Obra            @relation(fields: [obra_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tipoObra  TipoObra?       @relation(fields: [tipo_obra_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  modelo    ModeloChecklist @relation(fields: [modelo_checklist_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  vistorias Vistoria[]
+
+  @@map("etapas_obra")
+}
+
+model ObraQualificacao {
+  obra_id         Int
+  qualificacao_id Int
+
+  obra         Obra         @relation(fields: [obra_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  qualificacao Qualificacao @relation(fields: [qualificacao_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([obra_id, qualificacao_id])
+  @@map("obra_qualificacoes")
+}
+
+model ObraTermo {
+  obra_id  Int
+  termo_id Int
+
+  obra  Obra           @relation(fields: [obra_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  termo TermoSeguranca @relation(fields: [termo_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([obra_id, termo_id])
+  @@map("obra_termos")
+}
+
+model ObraUsuarioAprovador {
+  obra_id    Int
+  usuario_id Int
+
+  obra    Obra    @relation(fields: [obra_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario Usuario @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([obra_id, usuario_id])
+  @@map("obra_usuarios_aprovadores")
+}
+
+model Categoria {
+  id    Int     @id @default(autoincrement())
+  nome  String  @db.NVarChar(120)
+  ativo Boolean @default(true)
+
+  itens ItemChecklist[]
+
+  @@map("categorias")
+}
+
+model ItemChecklist {
+  id                  Int     @id @default(autoincrement())
+  categoria_id        Int
+  titulo              String  @db.NVarChar(300)
+  tipo_resposta       String  @db.NVarChar(40) // CONFORME_NAO_CONFORME | TEXTO | NUMERO | OPCOES
+  precisa_imagem      Boolean @default(false)
+  opcoes_customizadas String? @db.NVarChar(Max)
+  ativo               Boolean @default(true)
+
+  categoria Categoria          @relation(fields: [categoria_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  modelos   ModeloItem[]
+  respostas RespostaVistoria[]
+  imagens   ImagemVistoria[]
+
+  @@map("itens_checklist")
+}
+
+model ModeloChecklist {
+  id               Int     @id @default(autoincrement())
+  nome             String  @db.NVarChar(150)
+  status           String  @default("RASCUNHO") @db.NVarChar(20) // RASCUNHO | CONFIRMADO | ARQUIVADO
+  versao           Int     @default(1)
+  modelo_origem_id Int?
+  ativo            Boolean @default(true)
+
+  modeloOrigem    ModeloChecklist?  @relation("ModeloVersoes", fields: [modelo_origem_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  versoesFilhas   ModeloChecklist[] @relation("ModeloVersoes")
+  itens           ModeloItem[]
+  tipoObraModelos TipoObraModelo[]
+  etapasObra      EtapaObra[]
+  vistorias       Vistoria[]
+
+  @@map("modelos_checklist")
+}
+
+model ModeloItem {
+  modelo_id   Int
+  item_id     Int
+  ordem       Int     @default(1)
+  obrigatorio Boolean @default(true)
+
+  modelo ModeloChecklist @relation(fields: [modelo_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  item   ItemChecklist   @relation(fields: [item_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([modelo_id, item_id])
+  @@map("modelo_itens")
+}
+
+model Vistoria {
+  id                        Int       @id @default(autoincrement())
+  uuid                      String    @unique @db.NVarChar(64)
+  obra_id                   Int
+  obra_codigo               String    @db.NVarChar(60)
+  etapa_id                  Int
+  medicao_ref               String?   @db.NVarChar(100)
+  usuario_id                Int
+  modelo_checklist_id       Int
+  status                    String    @default("CONCLUIDA") @db.NVarChar(20) // CONCLUIDA | VALIDADA | REPROVADA | RECUSADA
+  motivo_recusa             String?   @db.NVarChar(Max)
+  motivo_reprovacao         String?   @db.NVarChar(Max)
+  latitude                  Float?
+  longitude                 Float?
+  distancia_contrato_metros Float?
+  fora_perimetro            Boolean   @default(false)
+  data_vistoria             DateTime  @default(now())
+  revisado_por              Int?
+  data_revisao              DateTime?
+
+  obra      Obra               @relation(fields: [obra_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  etapa     EtapaObra          @relation(fields: [etapa_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario   Usuario            @relation("VistoriaUsuario", fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  revisor   Usuario?           @relation("VistoriaRevisor", fields: [revisado_por], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  modelo    ModeloChecklist    @relation(fields: [modelo_checklist_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  respostas RespostaVistoria[]
+  imagens   ImagemVistoria[]
+
+  @@map("vistorias")
+}
+
+model RespostaVistoria {
+  id          Int     @id @default(autoincrement())
+  vistoria_id Int
+  item_id     Int
+  resposta    String  @db.NVarChar(500)
+  observacao  String? @db.NVarChar(Max)
+
+  vistoria Vistoria      @relation(fields: [vistoria_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  item     ItemChecklist @relation(fields: [item_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("respostas_vistoria")
+}
+
+model ImagemVistoria {
+  id          Int     @id @default(autoincrement())
+  vistoria_id Int
+  item_id     Int?
+  base64      String  @db.NVarChar(Max)
+  type        String  @default("image/webp") @db.NVarChar(40)
+  descricao   String? @db.NVarChar(300)
+
+  vistoria Vistoria       @relation(fields: [vistoria_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  item     ItemChecklist? @relation(fields: [item_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("imagens_vistoria")
+}
+
+model LogAuditoria {
+  id           Int      @id @default(autoincrement())
+  usuario_id   Int?
+  acao         String   @db.NVarChar(80)
+  tabela       String   @db.NVarChar(80)
+  registro_id  String?  @db.NVarChar(80)
+  dados_antigos String? @db.NVarChar(Max)
+  dados_novos  String?  @db.NVarChar(Max)
+  created_at   DateTime @default(now())
+
+  usuario Usuario? @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("logs_auditoria")
+}
