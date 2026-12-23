@@ -33,11 +33,16 @@ async function getNotificationRecipients(obraId = null) {
       include: { usuario: true },
     });
     for (const item of aprovadores) {
+<<<<<<< HEAD
       const targetEmail =
         item.usuario?.email ||
         (item.usuario?.usuario && item.usuario.usuario.includes("@") ? item.usuario.usuario : null);
       if (targetEmail) {
         emails.add(targetEmail);
+=======
+      if (item.usuario?.usuario && item.usuario.usuario.includes("@")) {
+        emails.add(item.usuario.usuario);
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
       }
     }
   }
@@ -81,6 +86,7 @@ async function sendUnauthorizedAlert({ obraId, usuario, tipoEvento, motivo }) {
   await sendMailSafe({ to, subject, text });
 }
 
+<<<<<<< HEAD
 async function sendRejectedAlert({ vistoria, obra, motivoReprovacao, revisor }) {
   const to = await getNotificationRecipients(obra?.id);
   const targetEmail =
@@ -98,4 +104,9 @@ module.exports = {
   sendRefusedAlert,
   sendUnauthorizedAlert,
   sendRejectedAlert,
+=======
+module.exports = {
+  sendRefusedAlert,
+  sendUnauthorizedAlert,
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 };

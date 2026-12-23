@@ -14,8 +14,11 @@ import com.tecal.engenhariaapp.ui.viewmodel.RevisaoUiState
 fun RevisaoScreen(
     state: RevisaoUiState,
     onLoad: () -> Unit,
+<<<<<<< HEAD
     onOpenDetalhe: (Int) -> Unit,
     onCloseDetalhe: () -> Unit,
+=======
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
     onValidar: (Int) -> Unit,
     onReprovar: (Int, String) -> Unit,
     onBack: () -> Unit
@@ -33,19 +36,30 @@ fun RevisaoScreen(
             )
         }
     ) { padding ->
+<<<<<<< HEAD
         Column(modifier = Modifier.padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+=======
+        Column(modifier = Modifier.padding(padding).padding(16.dp)) {
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
             if (state.loading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             state.message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
 
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(state.vistorias) { v ->
+<<<<<<< HEAD
                     ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+=======
+                    Card(modifier = Modifier.fillMaxWidth()) {
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
                         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("${v.obraCodigo} — ${v.obra?.nome ?: ""}", style = MaterialTheme.typography.titleSmall)
                             Text("Etapa: ${v.etapa?.nome ?: "-"} | Status: ${v.status}")
                             Text("Responsável: ${v.usuario?.nome ?: "-"}")
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+<<<<<<< HEAD
                                 OutlinedButton(onClick = { onOpenDetalhe(v.id) }) { Text("Detalhes") }
+=======
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
                                 Button(onClick = { onValidar(v.id) }) { Text("Validar") }
                                 OutlinedButton(onClick = { reprovarId = v.id; motivo = "" }) { Text("Reprovar") }
                             }
@@ -56,6 +70,7 @@ fun RevisaoScreen(
         }
     }
 
+<<<<<<< HEAD
     state.selectedDetail?.let { detail ->
         AlertDialog(
             onDismissRequest = onCloseDetalhe,
@@ -92,6 +107,8 @@ fun RevisaoScreen(
         )
     }
 
+=======
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
     if (reprovarId != null) {
         AlertDialog(
             onDismissRequest = { reprovarId = null },

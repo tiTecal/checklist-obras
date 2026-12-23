@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 val TecalBlue = Color(0xFF0F2D52)
+<<<<<<< HEAD
 val TecalBlueLight = Color(0xFFE6EDF5)
 val TecalOrange = Color(0xFFF97316)
 val TecalOrangeLight = Color(0xFFFFF3EB)
@@ -27,6 +28,18 @@ private val TecalColorScheme = lightColorScheme(
     onSurface = Color(0xFF0F172A),
     surfaceVariant = Color(0xFFF8FAFC),
     outlineVariant = TecalOutline
+=======
+val TecalOrange = Color(0xFFF97316)
+val TecalBackground = Color(0xFFF8FAFC)
+
+private val TecalColorScheme = lightColorScheme(
+    primary = TecalBlue,
+    secondary = TecalOrange,
+    background = TecalBackground,
+    surface = Color.White,
+    onPrimary = Color.White,
+    onSecondary = Color.White
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 )
 
 @Composable

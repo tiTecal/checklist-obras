@@ -54,18 +54,27 @@ class MainActivity : ComponentActivity() {
                     composable("home") {
                         val obras by checklistVm.obras.collectAsState()
                         val etapas by checklistVm.etapas.collectAsState()
+<<<<<<< HEAD
                         val vistoriasLocais by checklistVm.vistoriasLocais.collectAsState()
+=======
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
                         val pendentes by checklistVm.pendentesCount.collectAsState()
 
                         HomeScreen(
                             user = authState.user,
                             obras = obras,
                             etapas = etapas,
+<<<<<<< HEAD
                             vistoriasLocais = vistoriasLocais,
                             pendentesCount = pendentes,
                             syncing = authState.syncing,
                             onSync = authVm::syncCatalog,
                             onSyncPending = checklistVm::syncPendingNow,
+=======
+                            pendentesCount = pendentes,
+                            syncing = authState.syncing,
+                            onSync = authVm::syncCatalog,
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
                             onSelectObra = checklistVm::selectObra,
                             onSelectEtapa = { etapa ->
                                 checklistVm.selectEtapa(etapa)
@@ -99,7 +108,10 @@ class MainActivity : ComponentActivity() {
                         val observacoes by checklistVm.observacoes.collectAsState()
                         val fotos by checklistVm.fotosPorItem.collectAsState()
                         val activeJobs by checklistVm.activePhotoJobs.collectAsState()
+<<<<<<< HEAD
                         val validationError by checklistVm.validationError.collectAsState()
+=======
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 
                         ChecklistFormScreen(
                             itens = itens,
@@ -107,7 +119,10 @@ class MainActivity : ComponentActivity() {
                             observacoes = observacoes,
                             fotosPorItem = fotos,
                             activePhotoJobs = activeJobs,
+<<<<<<< HEAD
                             validationError = validationError,
+=======
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
                             onSetResposta = checklistVm::setResposta,
                             onSetObservacao = checklistVm::setObservacao,
                             onPhotoCaptured = checklistVm::processPhoto,
@@ -130,8 +145,11 @@ class MainActivity : ComponentActivity() {
                         RevisaoScreen(
                             state = revisaoState,
                             onLoad = { revisaoVm.carregar() },
+<<<<<<< HEAD
                             onOpenDetalhe = revisaoVm::abrirDetalhe,
                             onCloseDetalhe = revisaoVm::fecharDetalhe,
+=======
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
                             onValidar = { id -> revisaoVm.atualizarStatus(id, "VALIDADA") },
                             onReprovar = { id, motivo -> revisaoVm.atualizarStatus(id, "REPROVADA", motivo) },
                             onBack = { navController.popBackStack() }

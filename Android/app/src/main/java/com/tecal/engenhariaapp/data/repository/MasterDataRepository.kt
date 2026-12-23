@@ -112,6 +112,7 @@ class MasterDataRepository(context: Context) {
         val body = buildStreamingVistoriaRequestBody(vistoria, respostas, imagens)
         api.uploadVistoria(body)
         vistoriaDao.updateSyncStatus(localId, "SYNCED")
+<<<<<<< HEAD
         imagens.forEach { img -> runCatching { File(img.filePath).delete() } }
     }
 
@@ -120,6 +121,8 @@ class MasterDataRepository(context: Context) {
         for (v in pendentes) {
             runCatching { uploadVistoria(v.localId) }
         }
+=======
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
     }
 
     private fun buildStreamingVistoriaRequestBody(

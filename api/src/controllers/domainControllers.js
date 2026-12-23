@@ -13,6 +13,7 @@ const authController = {
       return next(err);
     }
   },
+<<<<<<< HEAD
   async changePassword(req, res, next) {
     try {
       const result = await AuthService.changePassword(req.user.id, req.body);
@@ -21,6 +22,8 @@ const authController = {
       return next(err);
     }
   },
+=======
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 };
 
 const tipoObraController = {
@@ -196,6 +199,7 @@ const vistoriaController = {
       return next(err);
     }
   },
+<<<<<<< HEAD
   async getHistorico(req, res, next) {
     try {
       return res.json(await VistoriaService.getHistorico(req.params.id, req.user));
@@ -203,6 +207,8 @@ const vistoriaController = {
       return next(err);
     }
   },
+=======
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 };
 
 module.exports = {

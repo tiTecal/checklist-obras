@@ -1,5 +1,6 @@
 "use client";
 
+<<<<<<< HEAD
 import { useState } from "react";
 import useSWR from "swr";
 import { toast } from "sonner";
@@ -143,5 +144,25 @@ export default function QualificacoesPage() {
         </form>
       )}
     </div>
+=======
+import { CrudPage } from "@/components/crud-page";
+
+export default function QualificacoesPage() {
+  return (
+    <CrudPage
+      title="Qualificações e Certificações"
+      subtitle="Habilitações exigidas em campo (ex.: NR-35, NR-18, NR-10)."
+      endpoint="/qualificacoes"
+      fields={[
+        { name: "nome", label: "Nome", required: true },
+        { name: "descricao", label: "Descrição" },
+      ]}
+      columns={[
+        { key: "id", label: "ID" },
+        { key: "nome", label: "Qualificação" },
+        { key: "descricao", label: "Descrição" },
+      ]}
+    />
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
   );
 }

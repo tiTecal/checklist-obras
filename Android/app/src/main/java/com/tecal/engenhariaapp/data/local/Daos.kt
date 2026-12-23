@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
+<<<<<<< HEAD
 data class ItemChecklistComObrigatorio(
     val id: Int,
     val categoriaId: Int,
@@ -17,6 +18,8 @@ data class ItemChecklistComObrigatorio(
     val obrigatorio: Boolean
 )
 
+=======
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 @Dao
 interface CatalogoDao {
     @Query("SELECT * FROM local_contratos WHERE ativo = 1 ORDER BY numeroContrato ASC")
@@ -42,14 +45,22 @@ interface CatalogoDao {
 
     @Query(
         """
+<<<<<<< HEAD
         SELECT i.id, i.categoriaId, i.titulo, i.tipoResposta, i.precisaImagem, i.opcoesCustomizadas, mi.obrigatorio
         FROM local_itens_checklist i
+=======
+        SELECT i.* FROM local_itens_checklist i
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
         INNER JOIN local_modelo_itens mi ON i.id = mi.itemId
         WHERE mi.modeloId = :modeloId
         ORDER BY mi.ordem ASC
         """
     )
+<<<<<<< HEAD
     suspend fun getItensDoModelo(modeloId: Int): List<ItemChecklistComObrigatorio>
+=======
+    suspend fun getItensDoModelo(modeloId: Int): List<LocalItemChecklist>
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 
     @Query("DELETE FROM local_contratos")
     suspend fun clearContratos()
@@ -187,12 +198,15 @@ interface VistoriaDao {
     @Query("SELECT COUNT(*) FROM local_vistorias WHERE syncStatus != 'SYNCED'")
     fun observePendentesCount(): Flow<Int>
 
+<<<<<<< HEAD
     @Query("SELECT * FROM local_vistorias ORDER BY localId DESC")
     fun observeAllVistorias(): Flow<List<LocalVistoria>>
 
     @Query("SELECT * FROM local_vistorias WHERE syncStatus != 'SYNCED'")
     suspend fun getPendingVistorias(): List<LocalVistoria>
 
+=======
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
     @Query("UPDATE local_vistorias SET syncStatus = :status WHERE localId = :localId")
     suspend fun updateSyncStatus(localId: Long, status: String)
 }

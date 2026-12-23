@@ -147,6 +147,7 @@ const qualificacaoController = {
           })
         )
       );
+<<<<<<< HEAD
       await logAudit({
         usuarioId: req.user?.id,
         acao: "BULK_USUARIOS",
@@ -154,6 +155,8 @@ const qualificacaoController = {
         registroId: qualificacao_id,
         dadosNovos: { count: usuarios.length },
       });
+=======
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
       return res.json({ updated: usuarios.length });
     } catch (err) {
       return next(err);
@@ -176,6 +179,7 @@ const qualificacaoController = {
       return next(err);
     }
   },
+<<<<<<< HEAD
   async alertas(req, res, next) {
     try {
       const dias = Math.max(1, Math.min(Number(req.query.dias) || 30, 180));
@@ -209,6 +213,8 @@ const qualificacaoController = {
       return next(err);
     }
   },
+=======
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 };
 
 const userController = {
@@ -220,7 +226,10 @@ const userController = {
           nome: true,
           usuario: true,
           chapa: true,
+<<<<<<< HEAD
           email: true,
+=======
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
           tipo_vinculo: true,
           contrato_id: true,
           admin: true,
@@ -248,7 +257,10 @@ const userController = {
           nome: true,
           usuario: true,
           chapa: true,
+<<<<<<< HEAD
           email: true,
+=======
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
           tipo_vinculo: true,
           contrato_id: true,
           admin: true,
@@ -268,16 +280,26 @@ const userController = {
 
   async create(req, res, next) {
     try {
+<<<<<<< HEAD
       const { senha, email, ...rest } = req.body;
       const senha_hash = await bcrypt.hash(senha, env.saltRounds);
       const created = await prisma.usuario.create({
         data: { ...rest, email: email || null, senha_hash },
+=======
+      const { senha, ...rest } = req.body;
+      const senha_hash = await bcrypt.hash(senha, env.saltRounds);
+      const created = await prisma.usuario.create({
+        data: { ...rest, senha_hash },
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
         select: {
           id: true,
           nome: true,
           usuario: true,
           chapa: true,
+<<<<<<< HEAD
           email: true,
+=======
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
           tipo_vinculo: true,
           contrato_id: true,
           admin: true,
@@ -306,9 +328,14 @@ const userController = {
       const existing = await prisma.usuario.findUnique({ where: { id } });
       if (!existing) return next(new AppError("Usuário não encontrado.", 404));
 
+<<<<<<< HEAD
       const { senha, email, ...rest } = req.body;
       const data = { ...rest };
       if (email !== undefined) data.email = email || null;
+=======
+      const { senha, ...rest } = req.body;
+      const data = { ...rest };
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
       if (senha) {
         data.senha_hash = await bcrypt.hash(senha, env.saltRounds);
       }
@@ -321,7 +348,10 @@ const userController = {
           nome: true,
           usuario: true,
           chapa: true,
+<<<<<<< HEAD
           email: true,
+=======
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
           tipo_vinculo: true,
           contrato_id: true,
           admin: true,

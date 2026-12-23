@@ -10,6 +10,7 @@ const loginSchema = z.object({
   origem: z.enum(["web", "mobile"]).optional().default("web"),
 });
 
+<<<<<<< HEAD
 const changePasswordSchema = z.object({
   senha_atual: z.string().min(1, "Informe a senha atual."),
   nova_senha: z.string().min(6, "A nova senha deve ter pelo menos 6 caracteres."),
@@ -20,6 +21,8 @@ const filialSchema = z.object({
   ativo: z.boolean().optional().default(true),
 });
 
+=======
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 const contratoSchema = z.object({
   numero_contrato: z.string().min(1),
   razao_social: z.string().min(1),
@@ -31,6 +34,7 @@ const contratoSchema = z.object({
   ativo: z.boolean().optional().default(true),
 });
 
+<<<<<<< HEAD
 const termoSchema = z.object({
   titulo: z.string().min(1),
   conteudo: z.string().min(1),
@@ -97,6 +101,8 @@ const createUsuarioSchema = z.object({
 
 const updateUsuarioSchema = createUsuarioSchema.partial();
 
+=======
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 const tipoObraSchema = z.object({
   nome: z.string().min(1),
   descricao: z.string().optional().nullable(),
@@ -224,6 +230,7 @@ const unauthorizedAuditSchema = z.object({
 module.exports = {
   idParamSchema,
   loginSchema,
+<<<<<<< HEAD
   changePasswordSchema,
   filialSchema,
   contratoSchema,
@@ -236,6 +243,9 @@ module.exports = {
   bulkObrasSchema,
   createUsuarioSchema,
   updateUsuarioSchema,
+=======
+  contratoSchema,
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
   tipoObraSchema,
   obraSchema,
   modeloChecklistSchema,

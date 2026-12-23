@@ -61,6 +61,7 @@ describe("Integração API — Segurança, RLS de Contrato e X-Source: mobile", 
 
     expect(res.status).toBe(403);
   });
+<<<<<<< HEAD
 
   it("bloqueia criação de contrato por usuário não administrador (403)", async () => {
     const token = jwt.sign(
@@ -95,4 +96,6 @@ describe("Integração API — Segurança, RLS de Contrato e X-Source: mobile", 
 
     expect(res.status).toBe(400);
   });
+=======
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 });

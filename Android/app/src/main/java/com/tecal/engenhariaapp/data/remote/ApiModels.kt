@@ -173,6 +173,7 @@ data class UpdateVistoriaStatusRequest(
 data class UploadVistoriaResponse(
     val idempotency: Boolean = false
 )
+<<<<<<< HEAD
 
 @Serializable
 data class RespostaDetalheDto(
@@ -208,3 +209,5 @@ data class VistoriaDetalhadaDto(
     val respostas: List<RespostaDetalheDto> = emptyList(),
     val imagens: List<ImagemDetalheDto> = emptyList()
 )
+=======
+>>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
