@@ -3,6 +3,7 @@ const jwt = require("jsonwebtoken");
 const prisma = require("../config/prisma");
 const env = require("../config/env");
 const { AppError } = require("../middlewares/errorHandler");
+const { logAudit } = require("../utils/auditLogger");
 
 async function login({ identificador, senha, origem = "web" }) {
   const user = await prisma.usuario.findFirst({
@@ -71,4 +72,36 @@ async function login({ identificador, senha, origem = "web" }) {
   };
 }
 
-module.exports = { login };
+async function changePassword(userId, { senha_atual, nova_senha }) {
+  const user = await prisma.usuario.findUnique({ where: { id: userId } });
+  if (!user || !user.ativo) {
+    throw new AppError("Usuário não encontrado.", 404);
+  }
+
+  const isHashed = user.senha_hash.startsWith("$2a$") || user.senha_hash.startsWith("$2b$");
+  const validCurrent = isHashed
+    ? await bcrypt.compare(senha_atual, user.senha_hash)
+    : senha_atual === user.senha_hash;
+
+  if (!validCurrent) {
+    throw new AppError("Senha atual incorreta.", 400);
+  }
+
+  const newHash = await bcrypt.hash(nova_senha, env.saltRounds);
+  await prisma.usuario.update({
+    where: { id: user.id },
+    data: { senha_hash: newHash },
+  });
+
+  await logAudit({
+    usuarioId: user.id,
+    acao: "CHANGE_PASSWORD",
+    tabela: "usuarios",
+    registroId: user.id,
+    dadosNovos: { usuario: user.usuario },
+  });
+
+  return { updated: true };
+}
+
+module.exports = { login, changePassword };

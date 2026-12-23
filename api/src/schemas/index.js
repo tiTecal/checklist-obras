@@ -10,6 +10,16 @@ const loginSchema = z.object({
   origem: z.enum(["web", "mobile"]).optional().default("web"),
 });
 
+const changePasswordSchema = z.object({
+  senha_atual: z.string().min(1, "Informe a senha atual."),
+  nova_senha: z.string().min(6, "A nova senha deve ter pelo menos 6 caracteres."),
+});
+
+const filialSchema = z.object({
+  nome: z.string().min(1),
+  ativo: z.boolean().optional().default(true),
+});
+
 const contratoSchema = z.object({
   numero_contrato: z.string().min(1),
   razao_social: z.string().min(1),
@@ -20,6 +30,72 @@ const contratoSchema = z.object({
   raio_metros: z.number().int().positive().optional().default(200),
   ativo: z.boolean().optional().default(true),
 });
+
+const termoSchema = z.object({
+  titulo: z.string().min(1),
+  conteudo: z.string().min(1),
+  ativo: z.boolean().optional().default(true),
+});
+
+const categoriaSchema = z.object({
+  nome: z.string().min(1),
+  ativo: z.boolean().optional().default(true),
+});
+
+const itemSchema = z.object({
+  categoria_id: z.coerce.number().int().positive(),
+  titulo: z.string().min(1),
+  tipo_resposta: z.enum(["CONFORME_NAO_CONFORME", "TEXTO", "NUMERO", "OPCOES"]),
+  precisa_imagem: z.boolean().optional().default(false),
+  opcoes_customizadas: z.string().optional().nullable(),
+  ativo: z.boolean().optional().default(true),
+});
+
+const emailNotificacaoSchema = z.object({
+  nome: z.string().min(1),
+  email: z.string().email("E-mail inválido."),
+  ativo: z.boolean().optional().default(true),
+});
+
+const qualificacaoSchema = z.object({
+  nome: z.string().min(1),
+  descricao: z.string().optional().nullable(),
+  ativo: z.boolean().optional().default(true),
+});
+
+const bulkUsuariosSchema = z.object({
+  qualificacao_id: z.coerce.number().int().positive(),
+  usuarios: z
+    .array(
+      z.object({
+        usuario_id: z.coerce.number().int().positive(),
+        data_validade: z.string().min(1),
+      })
+    )
+    .min(1),
+});
+
+const bulkObrasSchema = z.object({
+  qualificacao_id: z.coerce.number().int().positive(),
+  obras_ids: z.array(z.coerce.number().int().positive()).min(1),
+});
+
+const createUsuarioSchema = z.object({
+  nome: z.string().min(1),
+  usuario: z.string().min(1),
+  chapa: z.string().optional().nullable(),
+  email: z.string().email("E-mail inválido.").optional().nullable().or(z.literal("")),
+  senha: z.string().min(4, "Senha deve ter pelo menos 4 caracteres."),
+  tipo_vinculo: z.enum(["INTERNO", "CONTRATO"]).optional().default("INTERNO"),
+  contrato_id: z.coerce.number().int().positive().optional().nullable(),
+  admin: z.boolean().optional().default(false),
+  aprovador: z.boolean().optional().default(false),
+  sesmt: z.boolean().optional().default(false),
+  relatorio: z.boolean().optional().default(false),
+  ativo: z.boolean().optional().default(true),
+});
+
+const updateUsuarioSchema = createUsuarioSchema.partial();
 
 const tipoObraSchema = z.object({
   nome: z.string().min(1),
@@ -148,7 +224,18 @@ const unauthorizedAuditSchema = z.object({
 module.exports = {
   idParamSchema,
   loginSchema,
+  changePasswordSchema,
+  filialSchema,
   contratoSchema,
+  termoSchema,
+  categoriaSchema,
+  itemSchema,
+  emailNotificacaoSchema,
+  qualificacaoSchema,
+  bulkUsuariosSchema,
+  bulkObrasSchema,
+  createUsuarioSchema,
+  updateUsuarioSchema,
   tipoObraSchema,
   obraSchema,
   modeloChecklistSchema,

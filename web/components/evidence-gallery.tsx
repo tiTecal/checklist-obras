@@ -10,6 +10,17 @@ export interface VistoriaImagem {
   descricao?: string | null;
 }
 
+function resolveImageSrc(img: VistoriaImagem) {
+  if (img.base64.startsWith("data:") || img.base64.startsWith("http://") || img.base64.startsWith("https://")) {
+    return img.base64;
+  }
+  if (img.base64.startsWith("/uploads/")) {
+    const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4568/api").replace(/\/api\/?$/, "");
+    return `${apiBase}${img.base64}`;
+  }
+  return `data:${img.type || "image/webp"};base64,${img.base64}`;
+}
+
 export function EvidenceGallery({ imagens }: { imagens: VistoriaImagem[] }) {
   const [selected, setSelected] = useState<VistoriaImagem | null>(null);
 
@@ -21,9 +32,7 @@ export function EvidenceGallery({ imagens }: { imagens: VistoriaImagem[] }) {
     <>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {imagens.map((img) => {
-          const src = img.base64.startsWith("data:")
-            ? img.base64
-            : `data:${img.type || "image/webp"};base64,${img.base64}`;
+          const src = resolveImageSrc(img);
           return (
             <button
               key={img.id}

@@ -173,3 +173,38 @@ data class UpdateVistoriaStatusRequest(
 data class UploadVistoriaResponse(
     val idempotency: Boolean = false
 )
+
+@Serializable
+data class RespostaDetalheDto(
+    val id: Int,
+    val resposta: String,
+    val observacao: String? = null,
+    val item: ItemTituloRefDto? = null
+)
+
+@Serializable
+data class ItemTituloRefDto(val titulo: String)
+
+@Serializable
+data class ImagemDetalheDto(
+    val id: Int,
+    val base64: String,
+    val type: String = "image/webp",
+    val descricao: String? = null
+)
+
+@Serializable
+data class VistoriaDetalhadaDto(
+    val id: Int,
+    val uuid: String,
+    @SerialName("obra_codigo") val obraCodigo: String,
+    @SerialName("medicao_ref") val medicaoRef: String? = null,
+    val status: String,
+    @SerialName("motivo_recusa") val motivoRecusa: String? = null,
+    @SerialName("motivo_reprovacao") val motivoReprovacao: String? = null,
+    val obra: ObraResumoRefDto? = null,
+    val etapa: EtapaResumoRefDto? = null,
+    val usuario: UsuarioResumoRefDto? = null,
+    val respostas: List<RespostaDetalheDto> = emptyList(),
+    val imagens: List<ImagemDetalheDto> = emptyList()
+)

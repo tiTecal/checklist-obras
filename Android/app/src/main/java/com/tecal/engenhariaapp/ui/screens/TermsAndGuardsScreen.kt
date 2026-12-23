@@ -1,5 +1,9 @@
 package com.tecal.engenhariaapp.ui.screens
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -7,7 +11,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.tecal.engenhariaapp.ui.viewmodel.GuardCheckState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -20,7 +26,44 @@ fun TermsAndGuardsScreen(
     onProceed: () -> Unit,
     onBack: () -> Unit
 ) {
-    LaunchedEffect(Unit) { onRunChecks() }
+    val context = LocalContext.current
+    var permissionsDenied by remember { mutableStateOf(false) }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        val locGranted = results[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+            results[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        if (locGranted) {
+            permissionsDenied = false
+            onRunChecks()
+        } else {
+            permissionsDenied = true
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        val hasLocation = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        val hasCamera = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.CAMERA
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (hasLocation && hasCamera) {
+            onRunChecks()
+        } else {
+            permissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                    Manifest.permission.CAMERA
+                )
+            )
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -42,14 +85,34 @@ fun TermsAndGuardsScreen(
                 Text("Validando GPS, perímetro do contrato e qualificações...")
             }
 
+            if (permissionsDenied) {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Permissão de localização necessária para validar sua presença no contrato.")
+                        Button(onClick = {
+                            permissionLauncher.launch(
+                                arrayOf(
+                                    Manifest.permission.ACCESS_FINE_LOCATION,
+                                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                                    Manifest.permission.CAMERA
+                                )
+                            )
+                        }) { Text("Conceder Permissões") }
+                    }
+                }
+            }
+
             state.error?.let {
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
-                    Text(it, modifier = Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onErrorContainer)
+                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(it, color = MaterialTheme.colorScheme.onErrorContainer)
+                        TextButton(onClick = onRunChecks) { Text("Tentar novamente") }
+                    }
                 }
             }
 
             state.geoResult?.let { geo ->
-                Card(modifier = Modifier.fillMaxWidth()) {
+                ElevatedCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text("Localização no Contrato", style = MaterialTheme.typography.titleSmall)
                         Text(
@@ -73,7 +136,7 @@ fun TermsAndGuardsScreen(
             }
 
             state.termos.forEach { termo ->
-                Card(modifier = Modifier.fillMaxWidth()) {
+                ElevatedCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(termo.titulo, style = MaterialTheme.typography.titleSmall)
                         Spacer(modifier = Modifier.height(4.dp))

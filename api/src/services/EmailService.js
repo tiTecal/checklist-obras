@@ -33,8 +33,11 @@ async function getNotificationRecipients(obraId = null) {
       include: { usuario: true },
     });
     for (const item of aprovadores) {
-      if (item.usuario?.usuario && item.usuario.usuario.includes("@")) {
-        emails.add(item.usuario.usuario);
+      const targetEmail =
+        item.usuario?.email ||
+        (item.usuario?.usuario && item.usuario.usuario.includes("@") ? item.usuario.usuario : null);
+      if (targetEmail) {
+        emails.add(targetEmail);
       }
     }
   }
@@ -78,7 +81,21 @@ async function sendUnauthorizedAlert({ obraId, usuario, tipoEvento, motivo }) {
   await sendMailSafe({ to, subject, text });
 }
 
+async function sendRejectedAlert({ vistoria, obra, motivoReprovacao, revisor }) {
+  const to = await getNotificationRecipients(obra?.id);
+  const targetEmail =
+    vistoria?.usuario?.email ||
+    (vistoria?.usuario?.usuario && vistoria.usuario.usuario.includes("@") ? vistoria.usuario.usuario : null);
+  if (targetEmail && !to.includes(targetEmail)) {
+    to.push(targetEmail);
+  }
+  const subject = `[TECAL Engenharia] Vistoria Reprovada — Obra ${obra?.codigo || vistoria.obra_codigo}`;
+  const text = `A vistoria #${vistoria.id} da obra ${obra?.nome || vistoria.obra_codigo} foi reprovada por ${revisor?.nome || revisor?.usuario || "Revisor"}.\nMotivo: ${motivoReprovacao || "Não informado"}`;
+  await sendMailSafe({ to, subject, text });
+}
+
 module.exports = {
   sendRefusedAlert,
   sendUnauthorizedAlert,
+  sendRejectedAlert,
 };

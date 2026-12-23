@@ -3,6 +3,7 @@
 import { useState } from "react";
 import useSWR from "swr";
 import { toast } from "sonner";
+import { Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { apiFetch, fetcher } from "@/lib/api";
 
 interface Usuario {
@@ -10,6 +11,7 @@ interface Usuario {
   nome: string;
   usuario: string;
   chapa?: string | null;
+  email?: string | null;
   tipo_vinculo: string;
   contrato_id?: number | null;
   admin: boolean;
@@ -23,92 +25,160 @@ interface Contrato {
   razao_social: string;
 }
 
+const INITIAL_FORM = {
+  nome: "",
+  usuario: "",
+  chapa: "",
+  email: "",
+  senha: "",
+  tipo_vinculo: "INTERNO",
+  contrato_id: "",
+  admin: false,
+  aprovador: false,
+  sesmt: false,
+};
+
 export default function UsuariosPage() {
   const { data: usuarios = [], mutate } = useSWR<Usuario[]>("/usuarios", fetcher);
   const { data: contratos = [] } = useSWR<Contrato[]>("/contratos", fetcher);
 
-  const [form, setForm] = useState({
-    nome: "",
-    usuario: "",
-    chapa: "",
-    senha: "",
-    tipo_vinculo: "INTERNO",
-    contrato_id: "",
-    admin: false,
-    aprovador: false,
-    sesmt: false,
-  });
+  const [form, setForm] = useState(INITIAL_FORM);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [search, setSearch] = useState("");
 
-  async function handleCreate(e: React.FormEvent) {
+  function startEdit(u: Usuario) {
+    setEditingId(u.id);
+    setForm({
+      nome: u.nome,
+      usuario: u.usuario,
+      chapa: u.chapa || "",
+      email: u.email || "",
+      senha: "",
+      tipo_vinculo: u.tipo_vinculo,
+      contrato_id: u.contrato_id ? String(u.contrato_id) : "",
+      admin: u.admin,
+      aprovador: u.aprovador,
+      sesmt: u.sesmt,
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     try {
-      await apiFetch("/usuarios", {
-        method: "POST",
-        body: JSON.stringify({
-          ...form,
-          chapa: form.chapa || null,
-          contrato_id: form.tipo_vinculo === "CONTRATO" && form.contrato_id ? Number(form.contrato_id) : null,
-        }),
-      });
-      toast.success("Usuário cadastrado.");
-      setForm({
-        nome: "",
-        usuario: "",
-        chapa: "",
-        senha: "",
-        tipo_vinculo: "INTERNO",
-        contrato_id: "",
-        admin: false,
-        aprovador: false,
-        sesmt: false,
-      });
+      const payload: Record<string, unknown> = {
+        nome: form.nome,
+        usuario: form.usuario,
+        chapa: form.chapa || null,
+        email: form.email || null,
+        tipo_vinculo: form.tipo_vinculo,
+        contrato_id: form.tipo_vinculo === "CONTRATO" && form.contrato_id ? Number(form.contrato_id) : null,
+        admin: form.admin,
+        aprovador: form.aprovador,
+        sesmt: form.sesmt,
+      };
+      if (form.senha) payload.senha = form.senha;
+
+      if (editingId !== null) {
+        await apiFetch(`/usuarios/${editingId}`, { method: "PUT", body: JSON.stringify(payload) });
+        toast.success("Usuário atualizado.");
+      } else {
+        await apiFetch("/usuarios", { method: "POST", body: JSON.stringify(payload) });
+        toast.success("Usuário cadastrado.");
+      }
+
+      setForm(INITIAL_FORM);
+      setEditingId(null);
       mutate();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Erro ao cadastrar.");
+      toast.error(err instanceof Error ? err.message : "Erro ao salvar.");
     }
   }
+
+  async function handleDelete(id: number) {
+    try {
+      await apiFetch(`/usuarios/${id}`, { method: "DELETE" });
+      toast.success("Usuário inativado.");
+      mutate();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao inativar.");
+    }
+  }
+
+  const filtered = usuarios.filter((u) => {
+    if (!search.trim()) return true;
+    const t = search.toLowerCase();
+    return u.nome.toLowerCase().includes(t) || u.usuario.toLowerCase().includes(t) || (u.chapa || "").includes(t);
+  });
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Usuários</h1>
-        <p className="text-sm text-slate-500">Equipe interna de Engenharia/Fiscalização e colaboradores vinculados a Contratos.</p>
+        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Usuários</h1>
+        <p className="text-sm text-slate-500 mt-0.5">
+          Equipe interna de Engenharia/Fiscalização e colaboradores vinculados a Contratos.
+        </p>
       </div>
 
-      <form onSubmit={handleCreate} className="bg-white p-5 rounded-lg border border-slate-200 space-y-4">
+      <form onSubmit={handleSubmit} className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-xs space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-slate-800">
+            {editingId !== null ? `Editando Usuário #${editingId}` : "Novo Usuário"}
+          </h2>
+          {editingId !== null && (
+            <button
+              type="button"
+              onClick={() => {
+                setEditingId(null);
+                setForm(INITIAL_FORM);
+              }}
+              className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800"
+            >
+              <X className="w-3.5 h-3.5" /> Cancelar
+            </button>
+          )}
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <input
             required
             placeholder="Nome completo"
             value={form.nome}
             onChange={(e) => setForm({ ...form, nome: e.target.value })}
-            className="border rounded-md px-3 py-2 text-sm"
+            className="border rounded-lg px-3 py-2 text-sm bg-white"
           />
           <input
             required
             placeholder="Usuário (login)"
             value={form.usuario}
             onChange={(e) => setForm({ ...form, usuario: e.target.value })}
-            className="border rounded-md px-3 py-2 text-sm"
+            className="border rounded-lg px-3 py-2 text-sm bg-white"
           />
           <input
             placeholder="Chapa"
             value={form.chapa}
             onChange={(e) => setForm({ ...form, chapa: e.target.value })}
-            className="border rounded-md px-3 py-2 text-sm"
+            className="border rounded-lg px-3 py-2 text-sm bg-white"
           />
           <input
-            required
+            type="email"
+            placeholder="E-mail (para alertas)"
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+            className="border rounded-lg px-3 py-2 text-sm bg-white"
+          />
+          <input
+            required={editingId === null}
             type="password"
-            placeholder="Senha"
+            placeholder={editingId !== null ? "Nova senha (deixe vazio p/ manter)" : "Senha"}
             value={form.senha}
             onChange={(e) => setForm({ ...form, senha: e.target.value })}
-            className="border rounded-md px-3 py-2 text-sm"
+            className="border rounded-lg px-3 py-2 text-sm bg-white"
           />
           <select
             value={form.tipo_vinculo}
             onChange={(e) => setForm({ ...form, tipo_vinculo: e.target.value })}
-            className="border rounded-md px-3 py-2 text-sm bg-white"
+            className="border rounded-lg px-3 py-2 text-sm bg-white"
           >
             <option value="INTERNO">INTERNO (Engenharia / Fiscalização)</option>
             <option value="CONTRATO">CONTRATO (Encarregado / Apontador)</option>
@@ -118,7 +188,7 @@ export default function UsuariosPage() {
               required
               value={form.contrato_id}
               onChange={(e) => setForm({ ...form, contrato_id: e.target.value })}
-              className="border rounded-md px-3 py-2 text-sm bg-white"
+              className="border rounded-lg px-3 py-2 text-sm bg-white"
             >
               <option value="">Selecione o Contrato...</option>
               {contratos.map((c) => (
@@ -130,49 +200,81 @@ export default function UsuariosPage() {
           )}
         </div>
 
-        <div className="flex flex-wrap gap-6 text-sm">
-          <label className="flex items-center gap-2">
+        <div className="flex flex-wrap gap-6 text-sm text-slate-700">
+          <label className="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" checked={form.admin} onChange={(e) => setForm({ ...form, admin: e.target.checked })} />
             Administrador
           </label>
-          <label className="flex items-center gap-2">
+          <label className="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" checked={form.aprovador} onChange={(e) => setForm({ ...form, aprovador: e.target.checked })} />
             Gestor / Aprovador
           </label>
-          <label className="flex items-center gap-2">
+          <label className="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" checked={form.sesmt} onChange={(e) => setForm({ ...form, sesmt: e.target.checked })} />
             SESMT
           </label>
         </div>
 
-        <button type="submit" className="px-4 py-2 bg-[#0f2d52] text-white text-sm font-medium rounded-md">
-          Cadastrar Usuário
+        <button
+          type="submit"
+          className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0f2d52] text-white text-sm font-medium rounded-lg hover:bg-[#0a1f3a]"
+        >
+          <Plus className="w-4 h-4" />
+          {editingId !== null ? "Salvar Alterações" : "Cadastrar Usuário"}
         </button>
       </form>
 
-      <div className="bg-white rounded-lg border border-slate-200 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 border-b">
-            <tr>
-              <th className="text-left p-3">Nome</th>
-              <th className="text-left p-3">Usuário</th>
-              <th className="text-left p-3">Vínculo</th>
-              <th className="text-left p-3">Perfis</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {usuarios.map((u) => (
-              <tr key={u.id}>
-                <td className="p-3 font-medium">{u.nome}</td>
-                <td className="p-3">{u.usuario}</td>
-                <td className="p-3">{u.tipo_vinculo}</td>
-                <td className="p-3 text-xs text-slate-600">
-                  {[u.admin && "Admin", u.aprovador && "Aprovador", u.sesmt && "SESMT"].filter(Boolean).join(", ") || "Campo"}
-                </td>
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden">
+        <div className="p-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+          <div className="relative w-full max-w-xs">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar por nome, usuário ou chapa..."
+              className="w-full border rounded-lg pl-9 pr-3 py-1.5 text-sm bg-white"
+            />
+          </div>
+          <span className="text-xs text-slate-500">{filtered.length} usuário(s)</span>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50 border-b border-slate-200">
+              <tr>
+                <th className="text-left p-3 text-xs font-semibold uppercase tracking-wider text-slate-600">Nome</th>
+                <th className="text-left p-3 text-xs font-semibold uppercase tracking-wider text-slate-600">Usuário / E-mail</th>
+                <th className="text-left p-3 text-xs font-semibold uppercase tracking-wider text-slate-600">Vínculo</th>
+                <th className="text-left p-3 text-xs font-semibold uppercase tracking-wider text-slate-600">Perfis</th>
+                <th className="text-right p-3 text-xs font-semibold uppercase tracking-wider text-slate-600">Ações</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {filtered.map((u) => (
+                <tr key={u.id} className="hover:bg-slate-50/80">
+                  <td className="p-3 font-medium text-slate-900">{u.nome}</td>
+                  <td className="p-3">
+                    <div>{u.usuario}</div>
+                    {u.email && <div className="text-xs text-slate-500">{u.email}</div>}
+                  </td>
+                  <td className="p-3">{u.tipo_vinculo}</td>
+                  <td className="p-3 text-xs text-slate-600">
+                    {[u.admin && "Admin", u.aprovador && "Aprovador", u.sesmt && "SESMT"].filter(Boolean).join(", ") || "Campo"}
+                  </td>
+                  <td className="p-3 text-right space-x-1">
+                    <button type="button" onClick={() => startEdit(u)} className="text-slate-600 hover:text-[#0f2d52] p-1.5 rounded hover:bg-slate-100">
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                    <button type="button" onClick={() => handleDelete(u.id)} className="text-rose-600 hover:text-rose-800 p-1.5 rounded hover:bg-rose-50">
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

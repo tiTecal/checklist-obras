@@ -61,4 +61,38 @@ describe("Integração API — Segurança, RLS de Contrato e X-Source: mobile", 
 
     expect(res.status).toBe(403);
   });
+
+  it("bloqueia criação de contrato por usuário não administrador (403)", async () => {
+    const token = jwt.sign(
+      { id: 3, nome: "Colaborador", tipo_vinculo: "CONTRATO", contrato_id: 42, admin: false, aprovador: false },
+      env.jwtSecret
+    );
+
+    const res = await request(app)
+      .post("/api/contratos")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        numero_contrato: "CT-999",
+        razao_social: "Teste",
+        cnpj: "12345678000199",
+        latitude: -23.5,
+        longitude: -46.6,
+      });
+
+    expect(res.status).toBe(403);
+  });
+
+  it("valida schema Zod ao criar filial sem nome (400)", async () => {
+    const token = jwt.sign(
+      { id: 1, nome: "Admin", tipo_vinculo: "INTERNO", admin: true, aprovador: true },
+      env.jwtSecret
+    );
+
+    const res = await request(app)
+      .post("/api/filiais")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ nome: "" });
+
+    expect(res.status).toBe(400);
+  });
 });

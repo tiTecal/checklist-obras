@@ -13,6 +13,14 @@ const authController = {
       return next(err);
     }
   },
+  async changePassword(req, res, next) {
+    try {
+      const result = await AuthService.changePassword(req.user.id, req.body);
+      return res.json(result);
+    } catch (err) {
+      return next(err);
+    }
+  },
 };
 
 const tipoObraController = {
@@ -184,6 +192,13 @@ const vistoriaController = {
     try {
       const { obraId, etapaId } = req.params;
       return res.json(await VistoriaService.updateBatchStatus(obraId, etapaId, req.body, req.user));
+    } catch (err) {
+      return next(err);
+    }
+  },
+  async getHistorico(req, res, next) {
+    try {
+      return res.json(await VistoriaService.getHistorico(req.params.id, req.user));
     } catch (err) {
       return next(err);
     }

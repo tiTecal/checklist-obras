@@ -2,13 +2,30 @@
 
 :root {
   --tecal-blue: #0f2d52;
+  --tecal-blue-dark: #0a1f3a;
   --tecal-orange: #f97316;
 }
 
 body {
-  background-color: #f8fafc;
+  background-color: #f1f5f9;
   color: #0f172a;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+input,
+select,
+textarea {
+  border-color: #cbd5e1;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #0f2d52;
+  box-shadow: 0 0 0 3px rgba(15, 45, 82, 0.12);
 }
 
 @media print {

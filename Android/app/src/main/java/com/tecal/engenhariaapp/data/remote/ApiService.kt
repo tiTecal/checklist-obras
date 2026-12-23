@@ -38,6 +38,9 @@ interface ApiService {
     @GET("vistorias")
     suspend fun getVistorias(@Query("status") status: String? = null): List<VistoriaResumoDto>
 
+    @GET("vistorias/{id}")
+    suspend fun getVistoriaById(@Path("id") id: Int): VistoriaDetalhadaDto
+
     @POST("vistorias/{id}/status")
     suspend fun updateVistoriaStatus(
         @Path("id") id: Int,

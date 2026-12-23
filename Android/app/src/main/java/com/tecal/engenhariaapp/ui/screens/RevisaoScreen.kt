@@ -14,6 +14,8 @@ import com.tecal.engenhariaapp.ui.viewmodel.RevisaoUiState
 fun RevisaoScreen(
     state: RevisaoUiState,
     onLoad: () -> Unit,
+    onOpenDetalhe: (Int) -> Unit,
+    onCloseDetalhe: () -> Unit,
     onValidar: (Int) -> Unit,
     onReprovar: (Int, String) -> Unit,
     onBack: () -> Unit
@@ -31,18 +33,19 @@ fun RevisaoScreen(
             )
         }
     ) { padding ->
-        Column(modifier = Modifier.padding(padding).padding(16.dp)) {
+        Column(modifier = Modifier.padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (state.loading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             state.message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
 
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(state.vistorias) { v ->
-                    Card(modifier = Modifier.fillMaxWidth()) {
+                    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("${v.obraCodigo} — ${v.obra?.nome ?: ""}", style = MaterialTheme.typography.titleSmall)
                             Text("Etapa: ${v.etapa?.nome ?: "-"} | Status: ${v.status}")
                             Text("Responsável: ${v.usuario?.nome ?: "-"}")
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(onClick = { onOpenDetalhe(v.id) }) { Text("Detalhes") }
                                 Button(onClick = { onValidar(v.id) }) { Text("Validar") }
                                 OutlinedButton(onClick = { reprovarId = v.id; motivo = "" }) { Text("Reprovar") }
                             }
@@ -51,6 +54,42 @@ fun RevisaoScreen(
                 }
             }
         }
+    }
+
+    state.selectedDetail?.let { detail ->
+        AlertDialog(
+            onDismissRequest = onCloseDetalhe,
+            title = { Text("${detail.obraCodigo} — ${detail.status}") },
+            text = {
+                LazyColumn(modifier = Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(detail.respostas) { r ->
+                        Column {
+                            Text(r.item?.titulo ?: "Item", style = MaterialTheme.typography.titleSmall)
+                            Text("Resposta: ${r.resposta}")
+                            r.observacao?.let { Text("Obs: $it", style = MaterialTheme.typography.bodySmall) }
+                        }
+                    }
+                    if (detail.imagens.isNotEmpty()) {
+                        item {
+                            Text("${detail.imagens.size} foto(s) anexada(s) nesta vistoria.", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = { onValidar(detail.id) }) { Text("Validar") }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = {
+                        onCloseDetalhe()
+                        reprovarId = detail.id
+                        motivo = ""
+                    }) { Text("Reprovar") }
+                    TextButton(onClick = onCloseDetalhe) { Text("Fechar") }
+                }
+            }
+        )
     }
 
     if (reprovarId != null) {

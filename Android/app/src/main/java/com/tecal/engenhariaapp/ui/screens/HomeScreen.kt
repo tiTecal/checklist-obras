@@ -6,10 +6,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.tecal.engenhariaapp.data.local.LocalEtapaObra
 import com.tecal.engenhariaapp.data.local.LocalObra
+import com.tecal.engenhariaapp.data.local.LocalVistoria
 import com.tecal.engenhariaapp.data.local.UserSession
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -18,9 +20,11 @@ fun HomeScreen(
     user: UserSession?,
     obras: List<LocalObra>,
     etapas: List<LocalEtapaObra>,
+    vistoriasLocais: List<LocalVistoria>,
     pendentesCount: Int,
     syncing: Boolean,
     onSync: () -> Unit,
+    onSyncPending: () -> Unit,
     onSelectObra: (LocalObra, String?) -> Unit,
     onSelectEtapa: (LocalEtapaObra) -> Unit,
     onOpenRevisao: () -> Unit,
@@ -28,19 +32,38 @@ fun HomeScreen(
 ) {
     var selectedObra by remember { mutableStateOf<LocalObra?>(null) }
     var medicaoRef by remember { mutableStateOf("") }
+    var searchQuery by remember { mutableStateOf("") }
+    var showQueueDialog by remember { mutableStateOf(false) }
+
+    val filteredObras = remember(obras, searchQuery) {
+        if (searchQuery.isBlank()) obras
+        else obras.filter {
+            it.codigo.contains(searchQuery, ignoreCase = true) ||
+                it.nome.contains(searchQuery, ignoreCase = true)
+        }
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("TECAL Engenharia") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                    actionIconContentColor = MaterialTheme.colorScheme.onPrimary
+                ),
                 actions = {
                     if (user?.aprovador == true || user?.admin == true) {
-                        TextButton(onClick = onOpenRevisao) { Text("Revisar") }
+                        TextButton(onClick = onOpenRevisao) {
+                            Text("Revisar", color = MaterialTheme.colorScheme.onPrimary)
+                        }
                     }
                     TextButton(onClick = onSync, enabled = !syncing) {
-                        Text(if (syncing) "Sinc..." else "Sincronizar")
+                        Text(if (syncing) "Sinc..." else "Sincronizar", color = MaterialTheme.colorScheme.onPrimary)
                     }
-                    TextButton(onClick = onLogout) { Text("Sair") }
+                    TextButton(onClick = onLogout) {
+                        Text("Sair", color = MaterialTheme.colorScheme.onPrimary)
+                    }
                 }
             )
         }
@@ -52,10 +75,27 @@ fun HomeScreen(
                 .fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Text("Colaborador: ${user?.nome ?: "-"}", style = MaterialTheme.typography.titleSmall)
-                    Text("Fila offline pendente: $pendentesCount vistoria(s)", style = MaterialTheme.typography.bodySmall)
+            ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text("Colaborador: ${user?.nome ?: "-"}", style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            "Fila offline pendente: $pendentesCount vistoria(s)",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        TextButton(onClick = { showQueueDialog = true }) { Text("Ver Fila") }
+                        if (pendentesCount > 0) {
+                            FilledTonalButton(onClick = onSyncPending) { Text("Reenviar") }
+                        }
+                    }
                 }
             }
 
@@ -68,10 +108,17 @@ fun HomeScreen(
             )
 
             if (selectedObra == null) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    label = { Text("Buscar obra por código ou nome") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
                 Text("Selecione a Obra (Offline):", style = MaterialTheme.typography.titleMedium)
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(obras) { obra ->
-                        Card(
+                    items(filteredObras) { obra ->
+                        ElevatedCard(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable {
@@ -89,13 +136,17 @@ fun HomeScreen(
                     }
                 }
             } else {
-                Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Text("Etapas de ${selectedObra!!.nome}:", style = MaterialTheme.typography.titleMedium)
                     TextButton(onClick = { selectedObra = null }) { Text("Trocar Obra") }
                 }
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(etapas) { etapa ->
-                        Card(
+                        ElevatedCard(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable { onSelectEtapa(etapa) }
@@ -109,5 +160,27 @@ fun HomeScreen(
                 }
             }
         }
+    }
+
+    if (showQueueDialog) {
+        AlertDialog(
+            onDismissRequest = { showQueueDialog = false },
+            title = { Text("Histórico Offline (${vistoriasLocais.size})") },
+            text = {
+                LazyColumn(modifier = Modifier.heightIn(max = 320.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(vistoriasLocais) { v ->
+                        Card(modifier = Modifier.fillMaxWidth()) {
+                            Column(modifier = Modifier.padding(10.dp)) {
+                                Text("Obra #${v.obraId} | Etapa #${v.etapaId}", style = MaterialTheme.typography.titleSmall)
+                                Text("Status: ${v.status} | Sync: ${v.syncStatus}", style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showQueueDialog = false }) { Text("Fechar") }
+            }
+        )
     }
 }

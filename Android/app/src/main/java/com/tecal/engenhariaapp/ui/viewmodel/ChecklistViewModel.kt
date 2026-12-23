@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.tecal.engenhariaapp.data.local.*
 import com.tecal.engenhariaapp.data.remote.RetrofitClient
 import com.tecal.engenhariaapp.data.remote.UnauthorizedAuditRequest
+import com.tecal.engenhariaapp.data.repository.MasterDataRepository
 import com.tecal.engenhariaapp.util.GeoCheckResult
 import com.tecal.engenhariaapp.util.GeoValidator
 import com.tecal.engenhariaapp.util.ImageOptimizer
@@ -36,6 +37,7 @@ class ChecklistViewModel(
     private val vistoriaDao = db.vistoriaDao()
     private val sessionManager = SecureSessionManager(application)
     private val api = RetrofitClient.getService(application)
+    private val repository = MasterDataRepository(application)
 
     val obras: StateFlow<List<LocalObra>> = catalogoDao.observeObras()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -43,11 +45,14 @@ class ChecklistViewModel(
     val pendentesCount: StateFlow<Int> = vistoriaDao.observePendentesCount()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
+    val vistoriasLocais: StateFlow<List<LocalVistoria>> = vistoriaDao.observeAllVistorias()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     private val _etapas = MutableStateFlow<List<LocalEtapaObra>>(emptyList())
     val etapas: StateFlow<List<LocalEtapaObra>> = _etapas.asStateFlow()
 
-    private val _itens = MutableStateFlow<List<LocalItemChecklist>>(emptyList())
-    val itens: StateFlow<List<LocalItemChecklist>> = _itens.asStateFlow()
+    private val _itens = MutableStateFlow<List<ItemChecklistComObrigatorio>>(emptyList())
+    val itens: StateFlow<List<ItemChecklistComObrigatorio>> = _itens.asStateFlow()
 
     private val _guardState = MutableStateFlow(GuardCheckState())
     val guardState: StateFlow<GuardCheckState> = _guardState.asStateFlow()
@@ -55,7 +60,9 @@ class ChecklistViewModel(
     private val _activePhotoJobs = MutableStateFlow(0)
     val activePhotoJobs: StateFlow<Int> = _activePhotoJobs.asStateFlow()
 
-    // Persistidos em SavedStateHandle para sobreviver a morte de processo com a câmera aberta
+    private val _validationError = MutableStateFlow<String?>(null)
+    val validationError: StateFlow<String?> = _validationError.asStateFlow()
+
     val respostas: StateFlow<Map<Int, String>> =
         savedStateHandle.getStateFlow("form_respostas", emptyMap())
 
@@ -69,6 +76,7 @@ class ChecklistViewModel(
         savedStateHandle["selected_obra_id"] = obra.id
         savedStateHandle["selected_contrato_id"] = obra.contratoId
         savedStateHandle["medicao_ref"] = medicaoRef ?: ""
+        _etapas.value = emptyList()
         viewModelScope.launch {
             _etapas.value = catalogoDao.getEtapasPorObra(obra.id)
         }
@@ -77,8 +85,15 @@ class ChecklistViewModel(
     fun selectEtapa(etapa: LocalEtapaObra) {
         savedStateHandle["selected_etapa_id"] = etapa.id
         savedStateHandle["selected_modelo_id"] = etapa.modeloChecklistId
+        _validationError.value = null
         viewModelScope.launch {
             _itens.value = catalogoDao.getItensDoModelo(etapa.modeloChecklistId)
+        }
+    }
+
+    fun syncPendingNow() {
+        viewModelScope.launch {
+            repository.syncAllPending()
         }
     }
 
@@ -103,7 +118,7 @@ class ChecklistViewModel(
                 termos = termos,
                 termosAceitos = termos.isEmpty(),
                 error = when {
-                    geo.latitude == null -> "Ative o GPS para continuar."
+                    geo.latitude == null -> "Ative o GPS e conceda permissão de localização para continuar."
                     geo.isFakeGps -> "Simulador de localização (Fake GPS) detectado."
                     else -> null
                 }
@@ -136,6 +151,7 @@ class ChecklistViewModel(
     fun setResposta(itemId: Int, valor: String) {
         val updated = respostas.value.toMutableMap().apply { put(itemId, valor) }
         savedStateHandle["form_respostas"] = updated
+        _validationError.value = null
     }
 
     fun setObservacao(itemId: Int, obs: String) {
@@ -155,6 +171,7 @@ class ChecklistViewModel(
             }.onSuccess { file ->
                 val updated = fotosPorItem.value.toMutableMap().apply { put(itemId, file.absolutePath) }
                 savedStateHandle["form_fotos"] = updated
+                _validationError.value = null
             }.also {
                 _activePhotoJobs.value = (_activePhotoJobs.value - 1).coerceAtLeast(0)
             }
@@ -163,6 +180,19 @@ class ChecklistViewModel(
 
     fun salvarVistoria(status: String = "CONCLUIDA", motivoRecusa: String? = null, onDone: () -> Unit) {
         if (_activePhotoJobs.value > 0) return
+
+        if (status == "CONCLUIDA") {
+            val missingResp = _itens.value.firstOrNull { it.obrigatorio && respostas.value[it.id].isNullOrBlank() }
+            if (missingResp != null) {
+                _validationError.value = "Responda o item obrigatório: ${missingResp.titulo}"
+                return
+            }
+            val missingFoto = _itens.value.firstOrNull { it.precisaImagem && fotosPorItem.value[it.id].isNullOrBlank() }
+            if (missingFoto != null) {
+                _validationError.value = "Anexe a foto obrigatória do item: ${missingFoto.titulo}"
+                return
+            }
+        }
 
         val obraId = savedStateHandle.get<Int>("selected_obra_id") ?: return
         val etapaId = savedStateHandle.get<Int>("selected_etapa_id") ?: return
@@ -213,6 +243,7 @@ class ChecklistViewModel(
             savedStateHandle["form_respostas"] = emptyMap<Int, String>()
             savedStateHandle["form_observacoes"] = emptyMap<Int, String>()
             savedStateHandle["form_fotos"] = emptyMap<Int, String>()
+            _validationError.value = null
             onDone()
         }
     }

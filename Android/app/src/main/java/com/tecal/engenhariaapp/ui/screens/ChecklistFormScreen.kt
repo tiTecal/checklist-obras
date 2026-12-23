@@ -6,23 +6,30 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
-import com.tecal.engenhariaapp.data.local.LocalItemChecklist
+import coil.compose.AsyncImage
+import com.tecal.engenhariaapp.data.local.ItemChecklistComObrigatorio
+import kotlinx.serialization.json.Json
 import java.io.File
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ChecklistFormScreen(
-    itens: List<LocalItemChecklist>,
+    itens: List<ItemChecklistComObrigatorio>,
     respostas: Map<Int, String>,
     observacoes: Map<Int, String>,
     fotosPorItem: Map<Int, String>,
     activePhotoJobs: Int,
+    validationError: String?,
     onSetResposta: (Int, String) -> Unit,
     onSetObservacao: (Int, String) -> Unit,
     onPhotoCaptured: (Int, Uri) -> Unit,
@@ -55,15 +62,18 @@ fun ChecklistFormScreen(
             )
         },
         bottomBar = {
-            Surface(tonalElevation = 3.dp) {
-                Button(
-                    onClick = onSaveConcluida,
-                    enabled = activePhotoJobs == 0,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
-                ) {
-                    Text(if (activePhotoJobs > 0) "Processando fotos ($activePhotoJobs)..." else "Concluir e Salvar Vistoria")
+            Surface(tonalElevation = 4.dp) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    validationError?.let {
+                        Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    }
+                    Button(
+                        onClick = onSaveConcluida,
+                        enabled = activePhotoJobs == 0,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(if (activePhotoJobs > 0) "Processando fotos ($activePhotoJobs)..." else "Concluir e Salvar Vistoria")
+                    }
                 }
             }
         }
@@ -79,27 +89,67 @@ fun ChecklistFormScreen(
                 val obs = observacoes[item.id] ?: ""
                 val fotoPath = fotosPorItem[item.id]
 
-                Card(modifier = Modifier.fillMaxWidth()) {
+                ElevatedCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(item.titulo, style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            text = if (item.obrigatorio) "${item.titulo} *" else item.titulo,
+                            style = MaterialTheme.typography.titleSmall
+                        )
 
-                        if (item.tipoResposta == "CONFORME_NAO_CONFORME") {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                listOf("Conforme", "Não Conforme", "N/A").forEach { option ->
-                                    FilterChip(
-                                        selected = resp == option,
-                                        onClick = { onSetResposta(item.id, option) },
-                                        label = { Text(option) }
+                        when (item.tipoResposta) {
+                            "CONFORME_NAO_CONFORME" -> {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf("CONFORME", "NAO_CONFORME", "N/A").forEach { option ->
+                                        FilterChip(
+                                            selected = resp == option,
+                                            onClick = { onSetResposta(item.id, option) },
+                                            label = { Text(option.replace("_", " ")) }
+                                        )
+                                    }
+                                }
+                            }
+                            "OPCOES" -> {
+                                val options = remember(item.opcoesCustomizadas) {
+                                    runCatching {
+                                        Json.decodeFromString<List<String>>(item.opcoesCustomizadas ?: "[]")
+                                    }.getOrDefault(emptyList())
+                                }
+                                if (options.isNotEmpty()) {
+                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        options.forEach { option ->
+                                            FilterChip(
+                                                selected = resp == option,
+                                                onClick = { onSetResposta(item.id, option) },
+                                                label = { Text(option) }
+                                            )
+                                        }
+                                    }
+                                } else {
+                                    OutlinedTextField(
+                                        value = resp,
+                                        onValueChange = { onSetResposta(item.id, it) },
+                                        label = { Text("Resposta") },
+                                        modifier = Modifier.fillMaxWidth()
                                     )
                                 }
                             }
-                        } else {
-                            OutlinedTextField(
-                                value = resp,
-                                onValueChange = { onSetResposta(item.id, it) },
-                                label = { Text("Resposta") },
-                                modifier = Modifier.fillMaxWidth()
-                            )
+                            "NUMERO" -> {
+                                OutlinedTextField(
+                                    value = resp,
+                                    onValueChange = { onSetResposta(item.id, it) },
+                                    label = { Text("Valor numérico") },
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                            else -> {
+                                OutlinedTextField(
+                                    value = resp,
+                                    onValueChange = { onSetResposta(item.id, it) },
+                                    label = { Text("Resposta") },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
                         }
 
                         OutlinedTextField(
@@ -109,7 +159,10 @@ fun ChecklistFormScreen(
                             modifier = Modifier.fillMaxWidth()
                         )
 
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             OutlinedButton(
                                 onClick = {
                                     val file = File(context.cacheDir, "raw_${item.id}_${System.currentTimeMillis()}.jpg")
@@ -119,10 +172,21 @@ fun ChecklistFormScreen(
                                     cameraLauncher.launch(uri)
                                 }
                             ) {
-                                Text(if (fotoPath != null) "Refazer Foto" else "Tirar Foto")
+                                Text(
+                                    when {
+                                        fotoPath != null -> "Refazer Foto"
+                                        item.precisaImagem -> "Tirar Foto *"
+                                        else -> "Tirar Foto"
+                                    }
+                                )
                             }
                             if (fotoPath != null) {
-                                Text("Foto salva", color = MaterialTheme.colorScheme.primary)
+                                AsyncImage(
+                                    model = File(fotoPath),
+                                    contentDescription = "Foto do item",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.size(56.dp)
+                                )
                             }
                         }
                     }
