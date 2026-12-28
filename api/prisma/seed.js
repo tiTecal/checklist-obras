@@ -95,10 +95,7 @@ async function main() {
     where: { usuario: "admin" },
     update: {
       nome: "Administrador",
-<<<<<<< HEAD
       email: "admin@tecal.com.br",
-=======
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
       admin: true,
       aprovador: true,
       sesmt: true,
@@ -109,10 +106,7 @@ async function main() {
       nome: "Administrador",
       usuario: "admin",
       chapa: "0001",
-<<<<<<< HEAD
       email: "admin@tecal.com.br",
-=======
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
       senha_hash: adminHash,
       tipo_vinculo: "INTERNO",
       admin: true,

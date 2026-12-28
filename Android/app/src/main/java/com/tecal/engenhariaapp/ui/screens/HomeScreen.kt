@@ -1,23 +1,22 @@
 package com.tecal.engenhariaapp.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-<<<<<<< HEAD
 import androidx.compose.ui.Alignment
-=======
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tecal.engenhariaapp.data.local.LocalEtapaObra
 import com.tecal.engenhariaapp.data.local.LocalObra
-<<<<<<< HEAD
 import com.tecal.engenhariaapp.data.local.LocalVistoria
-=======
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 import com.tecal.engenhariaapp.data.local.UserSession
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -26,17 +25,11 @@ fun HomeScreen(
     user: UserSession?,
     obras: List<LocalObra>,
     etapas: List<LocalEtapaObra>,
-<<<<<<< HEAD
     vistoriasLocais: List<LocalVistoria>,
     pendentesCount: Int,
     syncing: Boolean,
     onSync: () -> Unit,
     onSyncPending: () -> Unit,
-=======
-    pendentesCount: Int,
-    syncing: Boolean,
-    onSync: () -> Unit,
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
     onSelectObra: (LocalObra, String?) -> Unit,
     onSelectEtapa: (LocalEtapaObra) -> Unit,
     onOpenRevisao: () -> Unit,
@@ -44,7 +37,6 @@ fun HomeScreen(
 ) {
     var selectedObra by remember { mutableStateOf<LocalObra?>(null) }
     var medicaoRef by remember { mutableStateOf("") }
-<<<<<<< HEAD
     var searchQuery by remember { mutableStateOf("") }
     var showQueueDialog by remember { mutableStateOf(false) }
 
@@ -55,14 +47,17 @@ fun HomeScreen(
                 it.nome.contains(searchQuery, ignoreCase = true)
         }
     }
-=======
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("TECAL Engenharia") },
-<<<<<<< HEAD
+                title = {
+                    Column {
+                        Text("TECAL Engenharia", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text("Operação em Campo", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f))
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     titleContentColor = MaterialTheme.colorScheme.onPrimary,
@@ -80,16 +75,6 @@ fun HomeScreen(
                     TextButton(onClick = onLogout) {
                         Text("Sair", color = MaterialTheme.colorScheme.onPrimary)
                     }
-=======
-                actions = {
-                    if (user?.aprovador == true || user?.admin == true) {
-                        TextButton(onClick = onOpenRevisao) { Text("Revisar") }
-                    }
-                    TextButton(onClick = onSync, enabled = !syncing) {
-                        Text(if (syncing) "Sinc..." else "Sincronizar")
-                    }
-                    TextButton(onClick = onLogout) { Text("Sair") }
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
                 }
             )
         }
@@ -101,8 +86,11 @@ fun HomeScreen(
                 .fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-<<<<<<< HEAD
-            ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+            ElevatedCard(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
+            ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -110,25 +98,20 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
-                        Text("Colaborador: ${user?.nome ?: "-"}", style = MaterialTheme.typography.titleSmall)
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(user?.nome ?: "-", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Text(
-                            "Fila offline pendente: $pendentesCount vistoria(s)",
-                            style = MaterialTheme.typography.bodySmall
+                            if (pendentesCount > 0) "Fila offline: $pendentesCount pendente(s)" else "Tudo sincronizado",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (pendentesCount > 0) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        TextButton(onClick = { showQueueDialog = true }) { Text("Ver Fila") }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        TextButton(onClick = { showQueueDialog = true }) { Text("Histórico") }
                         if (pendentesCount > 0) {
                             FilledTonalButton(onClick = onSyncPending) { Text("Reenviar") }
                         }
                     }
-=======
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Text("Colaborador: ${user?.nome ?: "-"}", style = MaterialTheme.typography.titleSmall)
-                    Text("Fila offline pendente: $pendentesCount vistoria(s)", style = MaterialTheme.typography.bodySmall)
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
                 }
             }
 
@@ -137,71 +120,82 @@ fun HomeScreen(
                 onValueChange = { medicaoRef = it },
                 label = { Text("Referência da Medição (opcional)") },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                singleLine = true,
+                shape = RoundedCornerShape(10.dp)
             )
 
             if (selectedObra == null) {
-<<<<<<< HEAD
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     label = { Text("Buscar obra por código ou nome") },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
+                    singleLine = true,
+                    shape = RoundedCornerShape(10.dp)
                 )
-                Text("Selecione a Obra (Offline):", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Obras Disponíveis (${filteredObras.size})",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
+                )
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(filteredObras) { obra ->
-                        ElevatedCard(
-=======
-                Text("Selecione a Obra (Offline):", style = MaterialTheme.typography.titleMedium)
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(obras) { obra ->
-                        Card(
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
+                        OutlinedCard(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable {
                                     selectedObra = obra
                                     onSelectObra(obra, medicaoRef.ifBlank { null })
-                                }
+                                },
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface)
                         ) {
-                            Column(modifier = Modifier.padding(14.dp)) {
-                                Text("${obra.codigo} — ${obra.nome}", style = MaterialTheme.typography.titleSmall)
+                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(obra.codigo, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
+                                Text(obra.nome, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                                 obra.localizacao?.let {
-                                    Text(it, style = MaterialTheme.typography.bodySmall)
+                                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
                     }
                 }
             } else {
-<<<<<<< HEAD
                 Row(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-=======
-                Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
-                    Text("Etapas de ${selectedObra!!.nome}:", style = MaterialTheme.typography.titleMedium)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(selectedObra!!.codigo, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
+                        Text(selectedObra!!.nome, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    }
                     TextButton(onClick = { selectedObra = null }) { Text("Trocar Obra") }
                 }
+                HorizontalDivider()
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(etapas) { etapa ->
-<<<<<<< HEAD
-                        ElevatedCard(
-=======
-                        Card(
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
+                        OutlinedCard(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { onSelectEtapa(etapa) }
+                                .clickable { onSelectEtapa(etapa) },
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface)
                         ) {
-                            Column(modifier = Modifier.padding(14.dp)) {
-                                Text(etapa.nome, style = MaterialTheme.typography.titleSmall)
-                                Text("Ordem ${etapa.ordem}", style = MaterialTheme.typography.bodySmall)
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(14.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column {
+                                    Text(etapa.nome, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                    Text("Etapa ${etapa.ordem}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Text("Abrir →", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -209,7 +203,6 @@ fun HomeScreen(
             }
         }
     }
-<<<<<<< HEAD
 
     if (showQueueDialog) {
         AlertDialog(
@@ -218,10 +211,10 @@ fun HomeScreen(
             text = {
                 LazyColumn(modifier = Modifier.heightIn(max = 320.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(vistoriasLocais) { v ->
-                        Card(modifier = Modifier.fillMaxWidth()) {
+                        OutlinedCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(8.dp)) {
                             Column(modifier = Modifier.padding(10.dp)) {
                                 Text("Obra #${v.obraId} | Etapa #${v.etapaId}", style = MaterialTheme.typography.titleSmall)
-                                Text("Status: ${v.status} | Sync: ${v.syncStatus}", style = MaterialTheme.typography.bodySmall)
+                                Text("Status: ${v.status} • Sync: ${v.syncStatus}", style = MaterialTheme.typography.bodySmall)
                             }
                         }
                     }
@@ -232,6 +225,4 @@ fun HomeScreen(
             }
         )
     }
-=======
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 }

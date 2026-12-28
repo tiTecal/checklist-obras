@@ -1,26 +1,21 @@
 package com.tecal.engenhariaapp.ui.screens
 
-<<<<<<< HEAD
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-=======
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-<<<<<<< HEAD
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-=======
-import androidx.compose.ui.unit.dp
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 import com.tecal.engenhariaapp.ui.viewmodel.GuardCheckState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -33,7 +28,6 @@ fun TermsAndGuardsScreen(
     onProceed: () -> Unit,
     onBack: () -> Unit
 ) {
-<<<<<<< HEAD
     val context = LocalContext.current
     var permissionsDenied by remember { mutableStateOf(false) }
 
@@ -72,15 +66,21 @@ fun TermsAndGuardsScreen(
             )
         }
     }
-=======
-    LaunchedEffect(Unit) { onRunChecks() }
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Validações e Segurança") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Voltar") } }
+                title = { Text("Validações e Segurança", fontWeight = FontWeight.SemiBold) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                navigationIcon = {
+                    TextButton(onClick = onBack) {
+                        Text("Voltar", color = MaterialTheme.colorScheme.onPrimary)
+                    }
+                }
             )
         }
     ) { padding ->
@@ -96,10 +96,12 @@ fun TermsAndGuardsScreen(
                 Text("Validando GPS, perímetro do contrato e qualificações...")
             }
 
-<<<<<<< HEAD
             if (permissionsDenied) {
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
-                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("Permissão de localização necessária para validar sua presença no contrato.")
                         Button(onClick = {
                             permissionLauncher.launch(
@@ -115,56 +117,49 @@ fun TermsAndGuardsScreen(
             }
 
             state.error?.let {
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
-                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(it, color = MaterialTheme.colorScheme.onErrorContainer)
                         TextButton(onClick = onRunChecks) { Text("Tentar novamente") }
                     }
-=======
-            state.error?.let {
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
-                    Text(it, modifier = Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onErrorContainer)
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
                 }
             }
 
             state.geoResult?.let { geo ->
-<<<<<<< HEAD
-                ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-=======
-                Card(modifier = Modifier.fillMaxWidth()) {
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Text("Localização no Contrato", style = MaterialTheme.typography.titleSmall)
+                ElevatedCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("Localização no Contrato", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Text(
                             if (geo.distanciaMetros != null) {
                                 "Distância: ${geo.distanciaMetros} m — ${if (geo.foraPerimetro) "FORA DO PERÍMETRO" else "Dentro do perímetro"}"
                             } else {
                                 "Coordenadas indisponíveis"
-                            }
+                            },
+                            color = if (geo.foraPerimetro) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
                         )
                     }
                 }
             }
 
             if (state.missingQualificacoes.isNotEmpty()) {
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Text("Qualificações pendentes/vencidas: ${state.missingQualificacoes.joinToString()}")
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        Text("Qualificações pendentes/vencidas: ${state.missingQualificacoes.joinToString()}", fontWeight = FontWeight.SemiBold)
                         Text("Ao prosseguir, um alerta de auditoria será enviado aos gestores.", style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
 
             state.termos.forEach { termo ->
-<<<<<<< HEAD
-                ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-=======
-                Card(modifier = Modifier.fillMaxWidth()) {
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Text(termo.titulo, style = MaterialTheme.typography.titleSmall)
-                        Spacer(modifier = Modifier.height(4.dp))
+                ElevatedCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(termo.titulo, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Text(termo.conteudo, style = MaterialTheme.typography.bodySmall)
                     }
                 }
@@ -173,7 +168,7 @@ fun TermsAndGuardsScreen(
             if (state.termos.isNotEmpty()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = state.termosAceitos, onCheckedChange = onAcceptTermos)
-                    Text("Li e aceito os Termos de Segurança / DDS acima.")
+                    Text("Li e aceito os Termos de Segurança / DDS acima.", style = MaterialTheme.typography.bodyMedium)
                 }
             }
 
@@ -190,7 +185,8 @@ fun TermsAndGuardsScreen(
                     onProceed()
                 },
                 enabled = !state.checking && !blockedByFakeOrNoGps && state.termosAceitos,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                shape = RoundedCornerShape(10.dp)
             ) {
                 Text("Iniciar Checklist")
             }

@@ -1,16 +1,12 @@
-<<<<<<< HEAD
-const fs = require("fs");
+﻿const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-=======
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 const prisma = require("../config/prisma");
 const { AppError } = require("../middlewares/errorHandler");
 const { logAudit } = require("../utils/auditLogger");
 const { validarPerimetroContrato } = require("../utils/geo");
 const EmailService = require("./EmailService");
 
-<<<<<<< HEAD
 const UPLOADS_DIR = path.join(__dirname, "..", "..", "public", "uploads", "vistorias");
 
 function persistImageToDisk(img, vistoriaUuid) {
@@ -34,8 +30,6 @@ function persistImageToDisk(img, vistoriaUuid) {
   }
 }
 
-=======
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 async function create(data, user) {
   const existing = await prisma.vistoria.findUnique({
     where: { uuid: data.uuid },
@@ -90,11 +84,7 @@ async function create(data, user) {
         imagens: {
           create: (data.imagens || []).map((img) => ({
             item_id: img.item_id ?? null,
-<<<<<<< HEAD
             base64: persistImageToDisk(img, data.uuid),
-=======
-            base64: img.base64,
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
             type: img.type || "image/webp",
             descricao: img.descricao ?? null,
           })),
@@ -149,7 +139,6 @@ async function getAll(filters = {}, user) {
   if (filters.status) {
     where.status = filters.status;
   }
-<<<<<<< HEAD
   if (filters.filial_id) {
     where.obra = { ...(where.obra || {}), filial_id: Number(filters.filial_id) };
   }
@@ -194,17 +183,11 @@ async function getAll(filters = {}, user) {
       totalPages: Math.max(1, Math.ceil(total / limit)),
     };
   }
-=======
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 
   return prisma.vistoria.findMany({
     where,
     include: {
-<<<<<<< HEAD
       obra: { include: { contrato: true, filial: true } },
-=======
-      obra: { include: { contrato: true } },
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
       etapa: true,
       usuario: { select: { id: true, nome: true, usuario: true, chapa: true } },
       revisor: { select: { id: true, nome: true } },
@@ -265,7 +248,6 @@ async function updateStatus(id, { status, motivo_reprovacao }, user) {
     dadosNovos: { status: updated.status, motivo_reprovacao: updated.motivo_reprovacao },
   });
 
-<<<<<<< HEAD
   if (status === "REPROVADA" && typeof EmailService.sendRejectedAlert === "function") {
     await EmailService.sendRejectedAlert({
       vistoria: existing,
@@ -275,8 +257,6 @@ async function updateStatus(id, { status, motivo_reprovacao }, user) {
     }).catch(() => {});
   }
 
-=======
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
   return updated;
 }
 
@@ -285,7 +265,6 @@ async function updateBatchStatus(obraId, etapaId, { status, motivo_reprovacao },
     throw new AppError("Informe o motivo_reprovacao ao reprovar em lote.", 400);
   }
 
-<<<<<<< HEAD
   const obra = await prisma.obra.findUnique({ where: { id: Number(obraId) } });
   if (!obra) {
     throw new AppError("Obra não encontrada.", 404);
@@ -298,8 +277,6 @@ async function updateBatchStatus(obraId, etapaId, { status, motivo_reprovacao },
     throw new AppError("Sem permissão para revisar vistorias desta obra.", 403);
   }
 
-=======
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
   const result = await prisma.vistoria.updateMany({
     where: {
       obra_id: Number(obraId),
@@ -325,7 +302,6 @@ async function updateBatchStatus(obraId, etapaId, { status, motivo_reprovacao },
   return result;
 }
 
-<<<<<<< HEAD
 async function getHistorico(id, user) {
   await getById(id, user);
   return prisma.logAuditoria.findMany({
@@ -340,16 +316,11 @@ async function getHistorico(id, user) {
   });
 }
 
-=======
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 module.exports = {
   create,
   getAll,
   getById,
   updateStatus,
   updateBatchStatus,
-<<<<<<< HEAD
   getHistorico,
-=======
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 };

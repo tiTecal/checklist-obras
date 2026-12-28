@@ -71,12 +71,23 @@ fun ChecklistFormScreen(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = { Text("Checklist em Campo") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Voltar") } },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                navigationIcon = {
+                    TextButton(onClick = onBack) {
+                        Text("Voltar", color = MaterialTheme.colorScheme.onPrimary)
+                    }
+                },
                 actions = {
-                    TextButton(onClick = { showRecusaDialog = true }) { Text("Recusar") }
+                    TextButton(onClick = { showRecusaDialog = true }) {
+                        Text("Recusar", color = MaterialTheme.colorScheme.secondary)
+                    }
                 }
             )
         },

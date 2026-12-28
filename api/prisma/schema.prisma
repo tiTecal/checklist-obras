@@ -39,10 +39,7 @@ model Usuario {
   nome         String  @db.NVarChar(150)
   usuario      String  @unique @db.NVarChar(80)
   chapa        String? @unique @db.NVarChar(40)
-<<<<<<< HEAD
   email        String? @db.NVarChar(200)
-=======
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
   senha_hash   String  @db.NVarChar(255)
   tipo_vinculo String  @default("INTERNO") @db.NVarChar(20) // INTERNO | CONTRATO
   contrato_id  Int?

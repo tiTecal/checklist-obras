@@ -1,12 +1,9 @@
-const bcrypt = require("bcryptjs");
+﻿const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const prisma = require("../config/prisma");
 const env = require("../config/env");
 const { AppError } = require("../middlewares/errorHandler");
-<<<<<<< HEAD
 const { logAudit } = require("../utils/auditLogger");
-=======
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 
 async function login({ identificador, senha, origem = "web" }) {
   const user = await prisma.usuario.findFirst({
@@ -75,7 +72,6 @@ async function login({ identificador, senha, origem = "web" }) {
   };
 }
 
-<<<<<<< HEAD
 async function changePassword(userId, { senha_atual, nova_senha }) {
   const user = await prisma.usuario.findUnique({ where: { id: userId } });
   if (!user || !user.ativo) {
@@ -109,6 +105,3 @@ async function changePassword(userId, { senha_atual, nova_senha }) {
 }
 
 module.exports = { login, changePassword };
-=======
-module.exports = { login };
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { X } from "lucide-react";
@@ -10,7 +10,6 @@ export interface VistoriaImagem {
   descricao?: string | null;
 }
 
-<<<<<<< HEAD
 function resolveImageSrc(img: VistoriaImagem) {
   if (img.base64.startsWith("data:") || img.base64.startsWith("http://") || img.base64.startsWith("https://")) {
     return img.base64;
@@ -22,8 +21,6 @@ function resolveImageSrc(img: VistoriaImagem) {
   return `data:${img.type || "image/webp"};base64,${img.base64}`;
 }
 
-=======
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 export function EvidenceGallery({ imagens }: { imagens: VistoriaImagem[] }) {
   const [selected, setSelected] = useState<VistoriaImagem | null>(null);
 
@@ -35,13 +32,7 @@ export function EvidenceGallery({ imagens }: { imagens: VistoriaImagem[] }) {
     <>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {imagens.map((img) => {
-<<<<<<< HEAD
           const src = resolveImageSrc(img);
-=======
-          const src = img.base64.startsWith("data:")
-            ? img.base64
-            : `data:${img.type || "image/webp"};base64,${img.base64}`;
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
           return (
             <button
               key={img.id}

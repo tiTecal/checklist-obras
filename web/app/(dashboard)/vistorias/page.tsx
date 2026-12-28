@@ -1,13 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import useSWR from "swr";
 import { toast } from "sonner";
-<<<<<<< HEAD
 import { CheckCircle2, ChevronLeft, ChevronRight, Download, Eye, History, Layers, Printer, XCircle } from "lucide-react";
-=======
-import { CheckCircle2, Eye, Printer, XCircle } from "lucide-react";
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 import { apiFetch, fetcher } from "@/lib/api";
 import { StatusBadge } from "@/components/status-badge";
 import { EvidenceGallery } from "@/components/evidence-gallery";
@@ -22,20 +18,15 @@ interface VistoriaLista {
   status: string;
   fora_perimetro?: boolean;
   data_vistoria: string;
-<<<<<<< HEAD
   obra?: {
     nome: string;
     filial?: { id: number; nome: string };
     contrato?: { id: number; numero_contrato: string };
   };
-=======
-  obra?: { nome: string; contrato?: { numero_contrato: string } };
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
   etapa?: { nome: string };
   usuario?: { nome: string };
 }
 
-<<<<<<< HEAD
 interface FilialOption {
   id: number;
   nome: string;
@@ -141,20 +132,6 @@ export default function VistoriasPage() {
       ]);
       setSelected(detail);
       setHistorico(hist);
-=======
-export default function VistoriasPage() {
-  const [statusFilter, setStatusFilter] = useState("");
-  const query = statusFilter ? `?status=${statusFilter}` : "";
-  const { data: vistorias = [], mutate } = useSWR<VistoriaLista[]>(`/vistorias${query}`, fetcher);
-
-  const [selected, setSelected] = useState<VistoriaDetalhada | null>(null);
-  const [motivoReprovacao, setMotivoReprovacao] = useState("");
-
-  async function handleOpenDetail(id: number) {
-    try {
-      const detail = await apiFetch<VistoriaDetalhada>(`/vistorias/${id}`);
-      setSelected(detail);
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
       setMotivoReprovacao("");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao carregar detalhes.");
@@ -180,7 +157,6 @@ export default function VistoriasPage() {
     }
   }
 
-<<<<<<< HEAD
   async function handleBatchReview(obraId: number, etapaId: number, status: "VALIDADA" | "REPROVADA") {
     try {
       await apiFetch(`/vistorias/obra/${obraId}/etapa/${etapaId}/status`, {
@@ -229,24 +205,16 @@ export default function VistoriasPage() {
     toast.success("CSV exportado com sucesso.");
   }
 
-=======
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
   return (
     <div className="space-y-6">
       <div className="no-print flex flex-wrap items-center justify-between gap-4">
         <div>
-<<<<<<< HEAD
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Validação, Reprovação e Relatórios</h1>
           <p className="text-sm text-slate-500 mt-0.5">
-=======
-          <h1 className="text-2xl font-bold text-slate-900">Validação, Reprovação e Relatórios</h1>
-          <p className="text-sm text-slate-500">
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
             Atividades concluídas em campo iniciam como CONCLUIDA (presunção de conformidade). Revise, valide ou reprove por exceção.
           </p>
         </div>
 
-<<<<<<< HEAD
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -312,12 +280,6 @@ export default function VistoriasPage() {
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           className="border rounded-lg px-3 py-2 text-sm bg-white"
-=======
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="border rounded-md px-3 py-2 text-sm bg-white"
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
         >
           <option value="">Todos os Status</option>
           <option value="CONCLUIDA">CONCLUIDA</option>
@@ -325,7 +287,6 @@ export default function VistoriasPage() {
           <option value="REPROVADA">REPROVADA</option>
           <option value="RECUSADA">RECUSADA</option>
         </select>
-<<<<<<< HEAD
         <div className="flex items-center gap-2">
           <span className="text-xs text-slate-500 shrink-0">De:</span>
           <input
@@ -487,70 +448,16 @@ export default function VistoriasPage() {
             Próxima <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
-=======
-      </div>
-
-      <div className="no-print bg-white rounded-lg border border-slate-200 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 border-b">
-            <tr>
-              <th className="text-left p-3">Obra</th>
-              <th className="text-left p-3">Etapa</th>
-              <th className="text-left p-3">Medição</th>
-              <th className="text-left p-3">Colaborador</th>
-              <th className="text-left p-3">Perímetro</th>
-              <th className="text-left p-3">Status</th>
-              <th className="text-right p-3">Ações</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {vistorias.map((v) => (
-              <tr key={v.id} className="hover:bg-slate-50">
-                <td className="p-3 font-medium">{v.obra_codigo} — {v.obra?.nome}</td>
-                <td className="p-3">{v.etapa?.nome || "-"}</td>
-                <td className="p-3">{v.medicao_ref || "-"}</td>
-                <td className="p-3">{v.usuario?.nome || "-"}</td>
-                <td className="p-3">
-                  {v.fora_perimetro ? (
-                    <span className="text-xs font-semibold text-rose-600">Fora do raio</span>
-                  ) : (
-                    <span className="text-xs text-emerald-700">OK</span>
-                  )}
-                </td>
-                <td className="p-3"><StatusBadge status={v.status} /></td>
-                <td className="p-3 text-right">
-                  <button
-                    type="button"
-                    onClick={() => handleOpenDetail(v.id)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#0f2d52] text-white rounded text-xs"
-                  >
-                    <Eye className="w-3.5 h-3.5" />
-                    Abrir
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
       </div>
 
       {selected && (
         <div className="space-y-4">
-<<<<<<< HEAD
           <div className="no-print bg-white p-4 rounded-xl border border-slate-200/90 shadow-xs flex flex-wrap items-center justify-between gap-4">
-=======
-          <div className="no-print bg-white p-4 rounded-lg border border-slate-200 flex flex-wrap items-center justify-between gap-4">
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => handleReview(selected.id, "VALIDADA")}
-<<<<<<< HEAD
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700"
-=======
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 text-white rounded text-sm font-medium"
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
               >
                 <CheckCircle2 className="w-4 h-4" />
                 Validar Vistoria
@@ -560,20 +467,12 @@ export default function VistoriasPage() {
                 value={motivoReprovacao}
                 onChange={(e) => setMotivoReprovacao(e.target.value)}
                 placeholder="Motivo para reprovar..."
-<<<<<<< HEAD
                 className="border rounded-lg px-3 py-1.5 text-sm bg-white"
-=======
-                className="border rounded px-3 py-1.5 text-sm"
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
               />
               <button
                 type="button"
                 onClick={() => handleReview(selected.id, "REPROVADA")}
-<<<<<<< HEAD
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-600 text-white rounded-lg text-sm font-medium hover:bg-rose-700"
-=======
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-600 text-white rounded text-sm font-medium"
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
               >
                 <XCircle className="w-4 h-4" />
                 Reprovar
@@ -583,11 +482,7 @@ export default function VistoriasPage() {
             <button
               type="button"
               onClick={() => window.print()}
-<<<<<<< HEAD
               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 text-white rounded-lg text-sm font-medium hover:bg-slate-900"
-=======
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 text-white rounded text-sm font-medium"
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
             >
               <Printer className="w-4 h-4" />
               Imprimir Relatório
@@ -596,7 +491,6 @@ export default function VistoriasPage() {
 
           <TemplateImpressaoVistoria vistoria={selected} />
 
-<<<<<<< HEAD
           <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-xs">
             <h3 className="text-sm font-semibold text-slate-800 mb-3">Galeria de Evidências</h3>
             <EvidenceGallery imagens={selected.imagens || []} />
@@ -633,12 +527,6 @@ export default function VistoriasPage() {
               </div>
             )}
           </div>
-=======
-          <div className="bg-white p-5 rounded-lg border border-slate-200">
-            <h3 className="text-sm font-semibold text-slate-800 mb-3">Galeria de Evidências</h3>
-            <EvidenceGallery imagens={selected.imagens || []} />
-          </div>
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
         </div>
       )}
     </div>

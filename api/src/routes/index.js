@@ -1,9 +1,5 @@
-const express = require("express");
-<<<<<<< HEAD
+﻿const express = require("express");
 const { authMiddleware, requireAdmin, requireAprovador } = require("../middlewares/authMiddleware");
-=======
-const { authMiddleware, requireAprovador } = require("../middlewares/authMiddleware");
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 const validateRequest = require("../middlewares/validateRequest");
 const schemas = require("../schemas");
 const versionController = require("../controllers/versionController");
@@ -35,7 +31,6 @@ router.get("/app/version", versionController.getLatestVersion);
 // Todas as rotas abaixo exigem JWT
 router.use(authMiddleware);
 
-<<<<<<< HEAD
 router.post("/auth/change-password", validateRequest({ body: schemas.changePasswordSchema }), authController.changePassword);
 
 function registerCrud(path, controller, bodySchema, writeMiddleware = requireAdmin) {
@@ -87,46 +82,11 @@ router.put(
 router.delete("/usuarios/:identifier", requireAdmin, userController.remove);
 
 // Tipos de Obra (escrita restrita a administradores)
-=======
-function registerCrud(path, controller, bodySchema = null) {
-  router.get(path, controller.getAll);
-  router.get(`${path}/:id`, validateRequest({ params: schemas.idParamSchema }), controller.getById);
-  router.post(path, bodySchema ? validateRequest({ body: bodySchema }) : (req, _res, next) => next(), controller.create);
-  router.put(
-    `${path}/:id`,
-    validateRequest({ params: schemas.idParamSchema, ...(bodySchema ? { body: bodySchema.partial() } : {}) }),
-    controller.update
-  );
-  router.delete(`${path}/:id`, validateRequest({ params: schemas.idParamSchema }), controller.remove);
-}
-
-registerCrud("/filiais", filialController);
-registerCrud("/contratos", contratoController, schemas.contratoSchema);
-registerCrud("/termos", termoController);
-registerCrud("/categorias", categoriaController);
-registerCrud("/itens", itemController);
-registerCrud("/emails-notificacao", emailNotificacaoController);
-
-// Qualificações + associação em lote
-router.post("/qualificacoes/bulk-usuarios", qualificacaoController.bulkUsuarios);
-router.post("/qualificacoes/bulk-obras", qualificacaoController.bulkObras);
-registerCrud("/qualificacoes", qualificacaoController);
-
-// Usuários
-router.get("/usuarios", userController.getAll);
-router.get("/usuarios/:identifier", userController.getByIdentifier);
-router.post("/usuarios", userController.create);
-router.put("/usuarios/:identifier", userController.update);
-router.delete("/usuarios/:identifier", userController.remove);
-
-// Tipos de Obra
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 registerCrud("/tipos-obra", tipoObraController, schemas.tipoObraSchema);
 
 // Modelos de Checklist (com versionamento)
 router.get("/modelos-checklist", modeloController.getAll);
 router.get("/modelos-checklist/:id", validateRequest({ params: schemas.idParamSchema }), modeloController.getById);
-<<<<<<< HEAD
 router.post(
   "/modelos-checklist",
   requireAdmin,
@@ -136,38 +96,24 @@ router.post(
 router.put(
   "/modelos-checklist/:id",
   requireAdmin,
-=======
-router.post("/modelos-checklist", validateRequest({ body: schemas.modeloChecklistSchema }), modeloController.create);
-router.put(
-  "/modelos-checklist/:id",
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
   validateRequest({ params: schemas.idParamSchema, body: schemas.modeloChecklistSchema.partial() }),
   modeloController.update
 );
 router.post(
   "/modelos-checklist/:id/itens",
-<<<<<<< HEAD
   requireAdmin,
-=======
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
   validateRequest({ params: schemas.idParamSchema, body: schemas.modeloItensSchema }),
   modeloController.replaceItens
 );
 router.post(
   "/modelos-checklist/:id/version",
-<<<<<<< HEAD
   requireAdmin,
-=======
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
   validateRequest({ params: schemas.idParamSchema }),
   modeloController.createVersion
 );
 router.post(
   "/modelos-checklist/:id/confirmar",
-<<<<<<< HEAD
   requireAdmin,
-=======
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
   validateRequest({ params: schemas.idParamSchema }),
   modeloController.confirmVersion
 );
@@ -175,7 +121,6 @@ router.post(
 // Obras (com versionamento)
 router.get("/obras", obraController.getAll);
 router.get("/obras/:id", validateRequest({ params: schemas.idParamSchema }), obraController.getById);
-<<<<<<< HEAD
 router.post("/obras", requireAdmin, validateRequest({ body: schemas.obraSchema }), obraController.create);
 router.put(
   "/obras/:id",
@@ -199,19 +144,6 @@ router.post(
 // Vistorias
 router.get("/vistorias", vistoriaController.getAll);
 router.get("/vistorias/:id/historico", validateRequest({ params: schemas.idParamSchema }), vistoriaController.getHistorico);
-=======
-router.post("/obras", validateRequest({ body: schemas.obraSchema }), obraController.create);
-router.put(
-  "/obras/:id",
-  validateRequest({ params: schemas.idParamSchema, body: schemas.obraSchema.partial() }),
-  obraController.update
-);
-router.post("/obras/:id/version", validateRequest({ params: schemas.idParamSchema }), obraController.createVersion);
-router.post("/obras/:id/confirmar", validateRequest({ params: schemas.idParamSchema }), obraController.confirmVersion);
-
-// Vistorias
-router.get("/vistorias", vistoriaController.getAll);
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 router.get("/vistorias/:id", validateRequest({ params: schemas.idParamSchema }), vistoriaController.getById);
 router.post("/vistorias", validateRequest({ body: schemas.createVistoriaSchema }), vistoriaController.create);
 router.post(
@@ -228,11 +160,7 @@ router.post(
 );
 
 // Auditoria
-<<<<<<< HEAD
 router.get("/auditoria", requireAprovador, auditoriaController.getAll);
-=======
-router.get("/auditoria", auditoriaController.getAll);
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 router.post(
   "/auditoria/unauthorized",
   validateRequest({ body: schemas.unauthorizedAuditSchema }),

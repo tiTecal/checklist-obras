@@ -1,13 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import useSWR from "swr";
 import { toast } from "sonner";
-<<<<<<< HEAD
 import { Pencil, Plus, Search, Trash2, X } from "lucide-react";
-=======
-import { Plus, Trash2 } from "lucide-react";
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 import { apiFetch, fetcher } from "@/lib/api";
 
 export interface FieldDef {
@@ -29,7 +25,6 @@ interface CrudPageProps {
 export function CrudPage({ title, subtitle, endpoint, fields, columns }: CrudPageProps) {
   const { data = [], mutate, isLoading } = useSWR<Array<Record<string, unknown>>>(endpoint, fetcher);
   const [form, setForm] = useState<Record<string, unknown>>({});
-<<<<<<< HEAD
   const [editingId, setEditingId] = useState<unknown>(null);
   const [search, setSearch] = useState("");
   const [saving, setSaving] = useState(false);
@@ -50,11 +45,6 @@ export function CrudPage({ title, subtitle, endpoint, fields, columns }: CrudPag
   }
 
   async function handleSubmit(e: React.FormEvent) {
-=======
-  const [saving, setSaving] = useState(false);
-
-  async function handleCreate(e: React.FormEvent) {
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
     e.preventDefault();
     setSaving(true);
     try {
@@ -63,7 +53,6 @@ export function CrudPage({ title, subtitle, endpoint, fields, columns }: CrudPag
         const val = form[f.name];
         if (f.type === "number") payload[f.name] = Number(val ?? 0);
         else if (f.type === "checkbox") payload[f.name] = Boolean(val);
-<<<<<<< HEAD
         else if (f.type === "select" && val !== "" && !Number.isNaN(Number(val)) && typeof val === "string" && /^\d+$/.test(val)) {
           payload[f.name] = Number(val);
         } else {
@@ -80,13 +69,6 @@ export function CrudPage({ title, subtitle, endpoint, fields, columns }: CrudPag
       }
       setForm({});
       setEditingId(null);
-=======
-        else payload[f.name] = val ?? "";
-      }
-      await apiFetch(endpoint, { method: "POST", body: JSON.stringify(payload) });
-      toast.success("Registro salvo com sucesso.");
-      setForm({});
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
       mutate();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao salvar.");
@@ -105,7 +87,6 @@ export function CrudPage({ title, subtitle, endpoint, fields, columns }: CrudPag
     }
   }
 
-<<<<<<< HEAD
   const filtered = data.filter((row) => {
     if (!search.trim()) return true;
     const term = search.toLowerCase();
@@ -136,17 +117,6 @@ export function CrudPage({ title, subtitle, endpoint, fields, columns }: CrudPag
             </button>
           )}
         </div>
-=======
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">{title}</h1>
-        <p className="text-sm text-slate-500">{subtitle}</p>
-      </div>
-
-      <form onSubmit={handleCreate} className="bg-white p-5 rounded-lg border border-slate-200 space-y-4">
-        <h2 className="text-sm font-semibold text-slate-800">Novo Cadastro</h2>
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {fields.map((f) => (
             <div key={f.name} className={f.type === "textarea" ? "md:col-span-3" : ""}>
@@ -156,7 +126,6 @@ export function CrudPage({ title, subtitle, endpoint, fields, columns }: CrudPag
                   required={f.required}
                   value={String(form[f.name] ?? "")}
                   onChange={(e) => setForm({ ...form, [f.name]: e.target.value })}
-<<<<<<< HEAD
                   className="w-full border rounded-lg px-3 py-2 text-sm bg-white"
                   rows={3}
                 />
@@ -170,28 +139,12 @@ export function CrudPage({ title, subtitle, endpoint, fields, columns }: CrudPag
                   />
                   <span>Sim</span>
                 </label>
-=======
-                  className="w-full border rounded-md px-3 py-2 text-sm"
-                  rows={3}
-                />
-              ) : f.type === "checkbox" ? (
-                <input
-                  type="checkbox"
-                  checked={Boolean(form[f.name])}
-                  onChange={(e) => setForm({ ...form, [f.name]: e.target.checked })}
-                  className="h-4 w-4"
-                />
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
               ) : f.type === "select" ? (
                 <select
                   required={f.required}
                   value={String(form[f.name] ?? "")}
                   onChange={(e) => setForm({ ...form, [f.name]: e.target.value })}
-<<<<<<< HEAD
                   className="w-full border rounded-lg px-3 py-2 text-sm bg-white"
-=======
-                  className="w-full border rounded-md px-3 py-2 text-sm bg-white"
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
                 >
                   <option value="">Selecione...</option>
                   {(f.options || []).map((opt) => (
@@ -207,11 +160,7 @@ export function CrudPage({ title, subtitle, endpoint, fields, columns }: CrudPag
                   required={f.required}
                   value={String(form[f.name] ?? "")}
                   onChange={(e) => setForm({ ...form, [f.name]: e.target.value })}
-<<<<<<< HEAD
                   className="w-full border rounded-lg px-3 py-2 text-sm bg-white"
-=======
-                  className="w-full border rounded-md px-3 py-2 text-sm"
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
                 />
               )}
             </div>
@@ -220,7 +169,6 @@ export function CrudPage({ title, subtitle, endpoint, fields, columns }: CrudPag
         <button
           type="submit"
           disabled={saving}
-<<<<<<< HEAD
           className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0f2d52] text-white text-sm font-medium rounded-lg hover:bg-[#0a1f3a] disabled:opacity-50 transition-colors"
         >
           <Plus className="w-4 h-4" />
@@ -300,63 +248,6 @@ export function CrudPage({ title, subtitle, endpoint, fields, columns }: CrudPag
             </tbody>
           </table>
         </div>
-=======
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0f2d52] text-white text-sm font-medium rounded-md hover:bg-slate-800 disabled:opacity-50"
-        >
-          <Plus className="w-4 h-4" />
-          {saving ? "Salvando..." : "Cadastrar"}
-        </button>
-      </form>
-
-      <div className="bg-white rounded-lg border border-slate-200 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 border-b">
-            <tr>
-              {columns.map((c) => (
-                <th key={c.key} className="text-left p-3 font-semibold text-slate-700">
-                  {c.label}
-                </th>
-              ))}
-              <th className="text-right p-3 font-semibold text-slate-700">Ações</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {isLoading ? (
-              <tr>
-                <td colSpan={columns.length + 1} className="p-4 text-center text-slate-500">
-                  Carregando...
-                </td>
-              </tr>
-            ) : data.length === 0 ? (
-              <tr>
-                <td colSpan={columns.length + 1} className="p-4 text-center text-slate-500">
-                  Nenhum registro encontrado.
-                </td>
-              </tr>
-            ) : (
-              data.map((row) => (
-                <tr key={String(row.id)} className="hover:bg-slate-50">
-                  {columns.map((c) => (
-                    <td key={c.key} className="p-3 text-slate-700">
-                      {c.render ? c.render(row) : String(row[c.key] ?? "-")}
-                    </td>
-                  ))}
-                  <td className="p-3 text-right">
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(row.id)}
-                      className="text-rose-600 hover:text-rose-800 p-1"
-                      title="Inativar"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
       </div>
     </div>
   );
