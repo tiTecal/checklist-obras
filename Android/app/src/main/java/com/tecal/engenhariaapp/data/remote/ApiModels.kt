@@ -11,49 +11,66 @@ data class LoginRequest(
 )
 
 @Serializable
-data class LoginQualificacaoDto(
-    val id: Int,
-    val nome: String? = null
+data class LoginResponse(
+    val token: String,
+    val user: UserDto
 )
 
 @Serializable
-data class LoginUserDto(
+data class UserDto(
     val id: Int,
     val nome: String,
     val usuario: String,
-    val chapa: String? = null,
-    @SerialName("tipo_vinculo") val tipoVinculo: String = "INTERNO",
-    @SerialName("contrato_id") val contratoId: Int? = null,
-    val admin: Boolean = false,
-    val aprovador: Boolean = false,
-    val qualificacoes: List<LoginQualificacaoDto> = emptyList()
+    val chapa: String,
+    @SerialName("tipo_vinculo") val tipoVinculo: String,
+    @SerialName("contrato_id") val contratoId: Int?,
+    val admin: Boolean,
+    val aprovador: Boolean,
+    val qualificacoes: List<QualificacaoDto> = emptyList()
 )
 
 @Serializable
-data class LoginResponse(
-    val token: String,
-    val user: LoginUserDto
+data class QualificacaoDto(
+    val id: Int,
+    val nome: String
 )
 
 @Serializable
 data class AppVersionDto(
-    val versionCode: Int,
-    val versionName: String,
-    val releaseNotes: String = "",
-    val apkUrl: String,
-    val mandatory: Boolean = false
+    @SerialName("version_code") val versionCode: Int,
+    @SerialName("version_name") val versionName: String,
+    @SerialName("apk_url") val apkUrl: String,
+    @SerialName("release_notes") val releaseNotes: String,
+    val mandatory: Boolean
 )
 
 @Serializable
 data class ContratoDto(
     val id: Int,
     @SerialName("numero_contrato") val numeroContrato: String,
-    @SerialName("razao_social") val razaoSocial: String,
-    val cnpj: String,
-    val latitude: Double,
-    val longitude: Double,
-    @SerialName("raio_metros") val raioMetros: Int = 200,
+    @SerialName("razao_social") val razaoSocial: String? = null,
+    val descricao: String? = null,
+    val cnpj: String? = null,
+    val latitude: Double = 0.0,
+    val longitude: Double = 0.0,
+    @SerialName("raio_metros") val raioMetros: Int? = null,
+    @SerialName("raio_tolerancia_metros") val raioToleranciaMetros: Double? = null,
     val ativo: Boolean = true
+)
+
+@Serializable
+data class ObraDto(
+    val id: Int,
+    @SerialName("contrato_id") val contratoId: Int,
+    val nome: String,
+    val codigo: String,
+    val localizacao: String? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    @SerialName("raio_tolerancia_metros") val raioToleranciaMetros: Double? = null,
+    val ativo: Boolean = true,
+    @SerialName("qualificacoes_exigidas_ids") val qualificacoesExigidasIds: List<Int> = emptyList(),
+    @SerialName("termos_seguranca_ids") val termosSegurancaIds: List<Int> = emptyList()
 )
 
 @Serializable
@@ -61,40 +78,27 @@ data class EtapaObraDto(
     val id: Int,
     @SerialName("obra_id") val obraId: Int,
     val nome: String,
-    val ordem: Int,
+    val ordem: Int = 1,
     @SerialName("modelo_checklist_id") val modeloChecklistId: Int,
     val ativo: Boolean = true
 )
 
 @Serializable
-data class ObraQualificacaoDto(
-    @SerialName("qualificacao_id") val qualificacaoId: Int
-)
-
-@Serializable
-data class ObraTermoDto(
-    @SerialName("termo_id") val termoId: Int
-)
-
-@Serializable
-data class ObraDto(
+data class ModeloChecklistDto(
     val id: Int,
-    val codigo: String,
     val nome: String,
-    @SerialName("filial_id") val filialId: Int,
-    @SerialName("contrato_id") val contratoId: Int,
-    val localizacao: String? = null,
+    val descricao: String? = null,
     val versao: Int = 1,
-    val ativo: Boolean = true,
-    val etapas: List<EtapaObraDto> = emptyList(),
-    val qualificacoes: List<ObraQualificacaoDto> = emptyList(),
-    val termos: List<ObraTermoDto> = emptyList()
+    val ativo: Boolean = true
 )
 
 @Serializable
 data class CategoriaDto(
     val id: Int,
-    val nome: String
+    val nome: String,
+    val ativo: Boolean = true,
+    @SerialName("modelo_checklist_id") val modeloChecklistId: Int? = null,
+    val ordem: Int = 0
 )
 
 @Serializable
@@ -111,24 +115,17 @@ data class ItemChecklistDto(
 data class ModeloItemDto(
     @SerialName("modelo_id") val modeloId: Int,
     @SerialName("item_id") val itemId: Int,
-    val ordem: Int = 1,
+    val ordem: Int = 0,
     val obrigatorio: Boolean = true
-)
-
-@Serializable
-data class ModeloChecklistDto(
-    val id: Int,
-    val nome: String,
-    val versao: Int = 1,
-    val ativo: Boolean = true,
-    val itens: List<ModeloItemDto> = emptyList()
 )
 
 @Serializable
 data class TermoSegurancaDto(
     val id: Int,
     val titulo: String,
-    val conteudo: String
+    val conteudo: String,
+    val versao: String = "1.0",
+    val ativo: Boolean = true
 )
 
 @Serializable
@@ -147,6 +144,8 @@ data class VistoriaResumoDto(
     @SerialName("obra_codigo") val obraCodigo: String,
     @SerialName("medicao_ref") val medicaoRef: String? = null,
     val status: String,
+    @SerialName("motivo_recusa") val motivoRecusa: String? = null,
+    @SerialName("motivo_reprovacao") val motivoReprovacao: String? = null,
     @SerialName("fora_perimetro") val foraPerimetro: Boolean = false,
     @SerialName("data_vistoria") val dataVistoria: String,
     val obra: ObraResumoRefDto? = null,
@@ -173,7 +172,6 @@ data class UpdateVistoriaStatusRequest(
 data class UploadVistoriaResponse(
     val idempotency: Boolean = false
 )
-<<<<<<< HEAD
 
 @Serializable
 data class RespostaDetalheDto(
@@ -209,5 +207,3 @@ data class VistoriaDetalhadaDto(
     val respostas: List<RespostaDetalheDto> = emptyList(),
     val imagens: List<ImagemDetalheDto> = emptyList()
 )
-=======
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd

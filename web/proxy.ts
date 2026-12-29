@@ -9,7 +9,8 @@ export async function proxy(req: NextRequest) {
   if (
     PUBLIC_PATHS.some((p) => pathname.startsWith(p)) ||
     pathname.startsWith("/_next") ||
-    pathname.startsWith("/favicon.ico")
+    pathname.startsWith("/favicon.ico") ||
+    /\.(?:webp|png|jpg|jpeg|svg|ico|css|js|woff2?)$/i.test(pathname)
   ) {
     return NextResponse.next();
   }

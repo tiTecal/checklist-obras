@@ -1,7 +1,6 @@
 package com.tecal.engenhariaapp.util
 
 import android.app.DownloadManager
-<<<<<<< HEAD
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -14,14 +13,6 @@ import com.tecal.engenhariaapp.BuildConfig
 import com.tecal.engenhariaapp.data.remote.AppVersionDto
 import com.tecal.engenhariaapp.data.remote.RetrofitClient
 import java.io.File
-=======
-import android.content.Context
-import android.net.Uri
-import android.os.Environment
-import com.tecal.engenhariaapp.BuildConfig
-import com.tecal.engenhariaapp.data.remote.AppVersionDto
-import com.tecal.engenhariaapp.data.remote.RetrofitClient
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
 
 object AppUpdater {
     suspend fun checkForUpdate(context: Context): AppVersionDto? {
@@ -32,31 +23,27 @@ object AppUpdater {
     }
 
     fun startApkDownload(context: Context, apkUrl: String, versionName: String) {
-<<<<<<< HEAD
         val appContext = context.applicationContext
         val fileName = "tecal-engenharia-$versionName.apk"
         val destFile = File(appContext.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), fileName)
         if (destFile.exists()) destFile.delete()
 
         val dm = appContext.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-=======
-        val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
         val request = DownloadManager.Request(Uri.parse(apkUrl))
             .setTitle("TECAL Engenharia v$versionName")
             .setDescription("Baixando atualização do aplicativo...")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-<<<<<<< HEAD
             .setDestinationInExternalFilesDir(appContext, Environment.DIRECTORY_DOWNLOADS, fileName)
 
         val downloadId = dm.enqueue(request)
 
         val receiver = object : BroadcastReceiver() {
+            val rxContext = appContext
             override fun onReceive(ctx: Context, intent: Intent) {
                 val id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L)
                 if (id == downloadId) {
-                    runCatching { appContext.unregisterReceiver(this) }
-                    installApk(appContext, destFile)
+                    runCatching { rxContext.unregisterReceiver(this) }
+                    installApk(rxContext, destFile)
                 }
             }
         }
@@ -77,13 +64,5 @@ object AppUpdater {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION
         }
         runCatching { context.startActivity(installIntent) }
-=======
-            .setDestinationInExternalFilesDir(
-                context,
-                Environment.DIRECTORY_DOWNLOADS,
-                "tecal-engenharia-$versionName.apk"
-            )
-        dm.enqueue(request)
->>>>>>> 5c2d431c98602240b178134b183b6c54527ff0bd
     }
 }
